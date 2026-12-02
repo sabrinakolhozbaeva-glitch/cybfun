@@ -210,6 +210,60 @@ code,.mono{font-family:var(--mono)}
 @media print{ .brief{display:none!important} }
 .teacher{font-size:14px;color:var(--text-dim);margin:0 0 12px}
 .teacher b{color:var(--accent-strong)}
+
+/* student comments */
+.cmt{margin-top:6px}
+.cmt .ct{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--text-faint);margin-bottom:3px}
+.fld .cmt textarea{min-height:48px;font-size:13.5px;background:var(--panel-2);border-style:dashed;padding:7px 10px}
+.fld .cmt textarea.short{border-color:var(--warn);border-style:solid}
+/* screenshots */
+.shot{border:1.5px dashed var(--accent);border-radius:16px;padding:12px 14px;margin-top:14px;background:var(--accent-soft)}
+.shot>.l{display:block;font-weight:800;font-size:14px;margin-bottom:4px;color:var(--accent-strong)}
+.shot-hint{font-size:13.2px;color:var(--text-dim);margin:0 0 8px}
+.shot-hint b{color:var(--text)}
+.shot-row{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}
+.shot-row:empty{display:none}
+.shot-row figure{position:relative;margin:0;width:112px;height:112px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--border)}
+.shot-row img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.shot-row .x{position:absolute;top:5px;right:5px;border:0;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-weight:800;font-size:14px;line-height:24px;padding:0}
+.shot-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shot-add label.btn{display:inline-block}
+.shot-add input[type=file]{display:none}
+.shot-tip{font-size:12.5px;color:var(--text-faint)}
+.shot-msg{font-size:12.5px;font-weight:700;color:var(--danger)}
+.shot-priv{font-size:12.5px;color:var(--warn);font-weight:700;margin-top:8px}
+.shot.drag{outline:2px solid var(--gold);outline-offset:2px}
+.left{font-size:13px;font-weight:700;color:var(--warn);margin-top:10px}
+.left.ok{color:var(--success)}
+.zoom{position:fixed;inset:0;z-index:300;background:rgba(10,10,6,.88);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+/* detailed report */
+.det-sec{margin-top:16px}
+.det-lab{border-top:1px dashed var(--line);padding:16px 0 6px}
+.det-lab:first-of-type{border-top:0}
+.det-lab h3{font-size:17px;margin-bottom:8px}
+.det-lab h3 span{font-family:var(--mono);color:var(--accent);margin-right:8px}
+.det-sec .btab{table-layout:fixed}
+.det-sec .btab th.q{width:30%}.det-sec .btab th.a{width:19%}.det-sec .btab th.c{width:51%}
+.det-sec .btab td{overflow-wrap:anywhere}
+.det-sec .btab td:first-child{white-space:normal;font-weight:600;color:var(--text-dim)}
+.det-sec .btab td.ans{font-weight:800;color:var(--text)}
+.det-sec .btab td.none{color:var(--danger);font-weight:700}
+.det-fix{font-size:13.5px;color:var(--text-dim);margin:4px 0 8px}
+.det-shots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px}
+.det-shots img{max-width:calc(50% - 5px);max-height:420px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:#fff}
+.det-noshot{font-size:13px;color:var(--danger);font-weight:700;margin:6px 0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .bcard-h .labs span, :root:not([data-theme="light"]) .fixbox .l{color:var(--text)} }
+@media(max-width:860px){ .det-shots img{max-width:100%} .det-sec .btab td:first-child{width:auto} }
+@media print{
+  :root:root:root{--bg:#fff;--panel:#fff;--panel-2:#f3f3f3;--border:#ccc;--line:#ccc;--text:#000;--text-dim:#333;--text-faint:#666;--accent:#8f5c26;--accent-strong:#8f5c26;--success:#2f6b1f;--danger:#a3341c;--warn:#8a5a00}
+  #det-host{display:block!important;break-before:page}
+  .det-lab h3,.det-sec .btab tr{break-inside:avoid}
+  .det-sec .btab{font-size:13px}.det-sec .btab td,.det-sec .btab th{padding:6px 9px}
+  .det-shots img{max-height:11cm;break-inside:avoid}
+  .zoom{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -270,7 +324,9 @@ code,.mono{font-family:var(--mono)}
 
   <div id="labs"></div>
   <section class="res" id="result" style="display:none"></section>
+  <section class="res det-sec" id="det-host" style="display:none"></section>
 </div>
+<div class="zoom" id="zoom" onclick="this.classList.remove('on')"><img alt=""></div>
 
 <script>
 (function(){
@@ -304,11 +360,11 @@ var STR={
   'g-phone':{en:'Your phone',uz:'Telefoningiz'},'g-pc':{en:'Your computer (if you have one)',uz:'Kompyuteringiz (boʻlsa)'},
   'g-btn':{en:'Start the lab',uz:'Labni boshlash'},
   'hero-h':{en:'Check the security of your own devices',uz:'Oʻz qurilmalaringiz xavfsizligini tekshiring'},
-  'hero-p':{en:'First read the short briefing below — the labs open after it. No simulation and no flags this time. You will open the real settings of your phone and laptop, measure the Wi-Fi around you, find what is risky and fix it. For every lab write down what you saw — you get feedback straight away and a personal report at the end.',uz:'Avval quyidagi qisqa brifingni oʻqing — lablar undan keyin ochiladi. Bu safar simulyatsiya ham, flag ham yoʻq. Telefon va noutbukingizning haqiqiy sozlamalarini ochasiz, atrofdagi Wi-Fi ni oʻlchaysiz, xavfli joylarni topib tuzatasiz. Har bir labda nimani koʻrganingizni yozing — darhol izoh olasiz, oxirida esa shaxsiy hisobot chiqadi.'},
+  'hero-p':{en:'First read the short briefing below — the labs open after it. No simulation and no flags this time. You will open the real settings of your phone and laptop, measure the Wi-Fi around you, find what is risky and fix it. Under every answer write <b>where you took it from and why it came out that way</b>, and at the end of every lab upload a <b>screenshot</b>. Everything is collected into one personal report (PDF) at the end.',uz:'Avval quyidagi qisqa brifingni oʻqing — lablar undan keyin ochiladi. Bu safar simulyatsiya ham, flag ham yoʻq. Telefon va noutbukingizning haqiqiy sozlamalarini ochasiz, atrofdagi Wi-Fi ni oʻlchaysiz, xavfli joylarni topib tuzatasiz. Har bir javob ostiga <b>qayerdan olganingiz va nega shunday chiqqanini</b> yozing, har bir lab oxirida esa <b>skrinshot</b> yuklang. Oxirida hammasi bitta shaxsiy hisobotga (PDF) yigʻiladi.'},
   'r1h':{en:'Only your own devices',uz:'Faqat oʻz qurilmangiz'},
   'r1':{en:'Never connect to, test or attack someone else’s network or phone. Looking at the list of networks around you is fine.',uz:'Birovning tarmogʻi yoki telefoniga ulanmang, sinamang, hujum qilmang. Atrofdagi tarmoqlar roʻyxatini koʻrish mumkin.'},
   'r2h':{en:'Personal data stays with you',uz:'Shaxsiy maʼlumot sizda qoladi'},
-  'r2':{en:'Do not type passwords, PIN codes, MAC addresses or network names here. Counts and yes/no answers are enough.',uz:'Bu yerga parol, PIN kod, MAC manzil yoki tarmoq nomlarini yozmang. Sonlar va ha/yoʻq javoblari yetarli.'},
+  'r2':{en:'Do not type passwords, PIN codes, MAC addresses or network names in answers and comments. Before uploading a screenshot, crop or cover any password, phone number, e-mail or card details.',uz:'Javob va izohlarga parol, PIN kod, MAC manzil yoki tarmoq nomini yozmang. Skrinshot yuklashdan oldin undagi parol, telefon raqami, email yoki karta maʼlumotini qirqib oling yoki boʻyab yoping.'},
   'r3h':{en:'Graded for work, not for your phone',uz:'Ish baholanadi, telefon emas'},
   'r3':{en:'An old phone does not lower your grade. Your grade is how fully and carefully you completed the labs.',uz:'Eski telefon bahoni tushirmaydi. Baho — labni qanchalik toʻliq va diqqat bilan bajarganingiz.'},
   'brief-btn':{en:'📘 Briefing',uz:'📘 Brifing'},
@@ -328,6 +384,7 @@ var PNAME={android:'Android',iphone:'iPhone',windows:'Windows',mac:'macOS',linux
 
 var YN=[{v:'yes',l:{en:'Yes',uz:'Ha'}},{v:'no',l:{en:'No',uz:'Yoʻq'}},{v:'unk',l:{en:'Could not find',uz:'Topa olmadim'}}];
 function S(en,uz){ return {en:en,uz:uz}; }
+var WINLOC=S('Windows 11: first turn on Settings → Privacy & security → <b>Location</b> → <b>Location services</b> and <b>Let desktop apps access your location</b>. Without it netsh shows a “location permission” error.','Windows 11: avval Sozlamalar → Privacy & security → <b>Location</b> boʻlimida <b>Location services</b> va <b>Let desktop apps access your location</b> ni yoqing. Aks holda netsh “location permission” xatosini beradi.');
 
 /* ================= LABS =================
    steps: per platform → list of {en,uz} (may contain <b>) or {cmd:'...'} */
@@ -339,7 +396,7 @@ var LABS=[
   steps:{
    android:[S('Install <b>WiFiAnalyzer</b> (open-source, by VREM) from Google Play.','Google Play dan <b>WiFiAnalyzer</b> (ochiq kodli, VREM) ilovasini oʻrnating.'),S('Open <b>Channel Rating</b> and <b>Access Points</b>. Switch between <b>2.4 GHz</b> and <b>5 GHz</b> at the top.','<b>Channel Rating</b> va <b>Access Points</b> boʻlimlarini oching. Yuqorida <b>2.4 GHz</b> / <b>5 GHz</b> ni almashtiring.'),S('Android limits scans to 4 per 2 minutes — if the list freezes, wait a minute.','Android 2 daqiqada 4 marta skanerlashga ruxsat beradi — roʻyxat qotib qolsa, bir daqiqa kuting.')],
    iphone:[S('An iPhone cannot list nearby channels. Use your laptop, or <b>work together with a classmate</b> who has Android or a laptop.','iPhone atrofdagi kanallarni koʻrsata olmaydi. Noutbukdan foydalaning yoki Android/noutbuki bor <b>kursdosh bilan birga ishlang</b>.')],
-   windows:[S('Open <b>Command Prompt</b> and run:','<b>Command Prompt</b> ni oching va bajaring:'),{cmd:'netsh wlan show networks mode=bssid'},S('For each network look at <b>Authentication</b>, <b>Band</b> and <b>Channel</b>.','Har bir tarmoqda <b>Authentication</b>, <b>Band</b> va <b>Channel</b> qatorlariga qarang.')],
+   windows:[WINLOC,S('Open <b>Command Prompt</b> and run:','<b>Command Prompt</b> ni oching va bajaring:'),{cmd:'netsh wlan show networks mode=bssid'},S('For each network look at <b>Authentication</b>, <b>Band</b> and <b>Channel</b>.','Har bir tarmoqda <b>Authentication</b>, <b>Band</b> va <b>Channel</b> qatorlariga qarang.'),S('Only 1–2 networks? Windows shows the list from its last scan. Open the Wi-Fi list in the taskbar (this rescans), wait a few seconds and run the command again.','Faqat 1–2 ta tarmoq chiqdimi? Windows oxirgi skanerlash roʻyxatini koʻrsatadi. Pastki paneldagi Wi-Fi roʻyxatini oching (qayta skanerlaydi), bir necha soniya kuting va buyruqni qayta bajaring.')],
    mac:[S('Hold <b>Option ⌥</b> → Apple menu → <b>System Information</b> → Network → <b>Wi-Fi</b>.','<b>Option ⌥</b> ni bosib turing → Apple menyusi → <b>System Information</b> → Network → <b>Wi-Fi</b>.'),S('Read <b>Other Local Wi-Fi Networks</b> (channel, security, signal). Or in Terminal:','<b>Other Local Wi-Fi Networks</b> boʻlimini oʻqing (kanal, xavfsizlik, signal). Yoki Terminal da:'),{cmd:'system_profiler SPAirPortDataType'}],
    linux:[S('In a terminal run:','Terminalda bajaring:'),{cmd:'nmcli -f SSID,CHAN,FREQ,SIGNAL,SECURITY dev wifi list'}]
   },
@@ -376,7 +433,7 @@ var LABS=[
   steps:{
    android:[S('Settings → <b>Network & internet</b> → <b>Internet</b> → tap ⚙ next to your network (Samsung: Connections → Wi-Fi → ⚙).','Sozlamalar → <b>Network & internet</b> → <b>Internet</b> → tarmoq yonidagi ⚙ (Samsung: Connections → Wi-Fi → ⚙).'),S('Read <b>Security</b> and <b>Frequency</b>.','<b>Security</b> va <b>Frequency</b> qatorlarini oʻqing.')],
    iphone:[S('Settings → <b>Wi-Fi</b> → ⓘ next to your network.','Sozlamalar → <b>Wi-Fi</b> → tarmoq yonidagi ⓘ.'),S('If you see <b>“Weak Security”</b>, the network uses WEP, WPA or TKIP. iPhone does not show the exact type otherwise — check it on a laptop if you can.','<b>“Weak Security”</b> yozuvi boʻlsa — tarmoq WEP, WPA yoki TKIP da. Aks holda iPhone aniq turini koʻrsatmaydi — imkon boʻlsa noutbukda tekshiring.')],
-   windows:[{cmd:'netsh wlan show interfaces'},S('Read <b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b>. Signal in % → dBm ≈ (% ÷ 2) − 100.','<b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b> ni oʻqing. Signal % da → dBm ≈ (% ÷ 2) − 100.')],
+   windows:[WINLOC,{cmd:'netsh wlan show interfaces'},S('Read <b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b>. Signal in % → dBm ≈ (% ÷ 2) − 100.','<b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b> ni oʻqing. Signal % da → dBm ≈ (% ÷ 2) − 100.')],
    mac:[S('Hold <b>Option ⌥</b> and click the Wi-Fi icon in the menu bar.','<b>Option ⌥</b> ni bosib, menyu satridagi Wi-Fi belgisini bosing.'),S('Read <b>Security</b>, <b>Channel</b> and <b>RSSI</b> (dBm).','<b>Security</b>, <b>Channel</b> va <b>RSSI</b> (dBm) ni oʻqing.')],
    linux:[{cmd:'nmcli -f IN-USE,SSID,CHAN,SIGNAL,SECURITY dev wifi'},S('The line with <b>*</b> is your network.','<b>*</b> belgili qator — sizning tarmogʻingiz.')]
   },
@@ -563,6 +620,18 @@ var LABS=[
  }
 ];
 
+/* what to capture at the end of each lab */
+var SHOTHINT={
+ scan:S('the list of networks — the <b>netsh</b> / <b>nmcli</b> output, the Mac <b>System Information → Wi-Fi</b> page, or WiFiAnalyzer <b>Channel Rating</b>.','tarmoqlar roʻyxati — <b>netsh</b> / <b>nmcli</b> natijasi, Mac dagi <b>System Information → Wi-Fi</b> sahifasi yoki WiFiAnalyzer dagi <b>Channel Rating</b>.'),
+ conn:S('the details of your network (Security, Frequency) or the <b>netsh wlan show interfaces</b> output.','tarmogʻingiz tafsilotlari (Security, Frequency) yoki <b>netsh wlan show interfaces</b> natijasi.'),
+ mac:S('the <b>Privacy / Private Wi-Fi Address</b> screen of your network.','tarmoq tafsilotidagi <b>Privacy / Private Wi-Fi Address</b> ekrani.'),
+ saved:S('the saved networks list <b>after</b> you cleaned it.','tozalangandan <b>keyingi</b> saqlangan tarmoqlar roʻyxati.'),
+ bt:S('the <b>Quick Share / AirDrop</b> setting and the paired devices list.','<b>Quick Share / AirDrop</b> sozlamasi va ulangan qurilmalar roʻyxati.'),
+ perm:S('<b>Permission manager</b> (e.g. Location) or the Privacy dashboard / App Privacy Report.','<b>Permission manager</b> (masalan, Location) yoki Privacy dashboard / App Privacy Report.'),
+ dev:S('the <b>security update date</b> screen and the <b>Find My Device</b> screen.','<b>xavfsizlik yangilanishi sanasi</b> ekrani va <b>“Qurilmani topish”</b> ekrani.'),
+ acc:S('the <b>2-Step Verification / Two-Factor</b> screen of your account. Do not capture the SMS itself.','hisobingizning <b>2-Step Verification / Two-Factor</b> ekrani. SMS ning oʻzini suratga olmang.')
+};
+
 
 /* ================= BRIEFING ================= */
 var CHSVG='<svg class="chsvg" viewBox="0 0 560 150" role="img" aria-label="2.4 GHz channels"><g font-family="JetBrains Mono,monospace" font-size="11" fill="currentColor">'+
@@ -656,7 +725,19 @@ function load(){ try{ var s=JSON.parse(localStorage.getItem(STORE)||'null'); if(
 function A(lab){ if(!st.ans[lab])st.ans[lab]={}; return st.ans[lab]; }
 function fieldsFor(lab){ return lab.fields.filter(function(f){ return !f.only||f.only===st.phone; }); }
 function filled(f,v){ if(f.type==='multi')return !!(v&&v.length); if(f.type==='num')return isNum(v); return v!==undefined&&v!==null&&String(v).trim()!==''; }
-function labStatus(lab){ var a=A(lab.id), req=fieldsFor(lab).filter(function(f){return f.req;}), n=req.filter(function(f){return filled(f,a[f.id]);}).length; return {n:n,of:req.length,done:n===req.length,any:Object.keys(a).some(function(k){return filled({type:Array.isArray(a[k])?'multi':'x'},a[k]);})}; }
+var SHOTS={};   /* labId -> [{k,url,w,h}] — screenshots of the current student */
+var CMIN=10;    /* a comment must have at least this many characters */
+function cmtOk(v){ return !!v&&String(v).trim().length>=CMIN; }
+function shotCount(id){ return (SHOTS[id]||[]).length; }
+/* a lab is done when every required question has an answer AND a comment, and at least one screenshot is uploaded */
+function labStatus(lab){ var a=A(lab.id), req=fieldsFor(lab).filter(function(f){return f.req;}), na=0, nc=0;
+  req.forEach(function(f){ if(filled(f,a[f.id]))na++; if(cmtOk(a[f.id+'__c']))nc++; });
+  var sh=shotCount(lab.id)>0?1:0, of=req.length*2+1, n=na+nc+sh;
+  return {n:n,of:of,done:n===of,na:na,nc:nc,nr:req.length,shot:sh,any:sh>0||Object.keys(a).some(function(k){return filled({type:Array.isArray(a[k])?'multi':'x'},a[k]);})}; }
+function leftHtml(lab){ var s=labStatus(lab);
+  if(s.done)return '<div class="left ok">✓ '+tl('Everything is filled in: answers, comments and a screenshot.','Hammasi toʻldirildi: javoblar, izohlar va skrinshot.')+'</div>';
+  var p=[]; if(s.nr-s.na)p.push((s.nr-s.na)+tl(' answer(s)',' ta javob')); if(s.nr-s.nc)p.push((s.nr-s.nc)+tl(' comment(s) of at least '+CMIN+' characters',' ta izoh (kamida '+CMIN+' belgi)')); if(!s.shot)p.push(tl('a screenshot','skrinshot'));
+  return '<div class="left">'+tl('Still missing: ','Yana kerak: ')+p.join(', ')+'</div>'; }
 
 /* ================= render ================= */
 function applyStatic(){
@@ -670,7 +751,7 @@ function stepsHtml(lab){
   var h='', any=false;
   plats.forEach(function(p){ var list=lab.steps[p]; if(!list)return; any=true;
     h+='<div class="pl"><div class="pl-h"><span>'+PNAME[p]+'</span></div><ol>';
-    list.forEach(function(s){ if(s.cmd)h+='<li style="list-style:none;margin-left:-20px"><div class="cmd"><code>'+esc(s.cmd)+'</code><button onclick="copyCmd(this)">'+t('copy')+'</button></div></li>'; else h+='<li>'+L(s)+'</li>'; });
+    list.forEach(function(s){ if(s.cmd)h+='<li style="list-style:none;counter-increment:list-item 0;margin-left:-20px"><div class="cmd"><code>'+esc(s.cmd)+'</code><button onclick="copyCmd(this)">'+t('copy')+'</button></div></li>'; else h+='<li>'+L(s)+'</li>'; });
     h+='</ol></div>'; });
   if(!any)h+='<div class="note">'+tl('These settings are on your phone only.','Bu sozlamalar faqat telefonda.')+'</div>';
   if(lab.id==='scan'&&st.phone==='iphone'&&(!st.pc||st.pc==='none'))h+='<div class="note">👥 '+tl('You have an iPhone and no computer: do this lab together with a classmate and write down the numbers you see on their screen.','Sizda iPhone bor, kompyuter yoʻq: bu labni kursdosh bilan birga bajaring va uning ekranida koʻrgan sonlarni yozing.')+'</div>';
@@ -686,6 +767,9 @@ function fieldHtml(lab,f){
   else if(f.type==='sel'){ h+='<select id="'+id+'"'+da+'><option value="">'+t('pick')+'</option>'; f.opts.forEach(function(o){ h+='<option value="'+o.v+'"'+(v===o.v?' selected':'')+'>'+esc(L(o.l))+'</option>'; }); h+='</select>'; }
   else if(f.type==='yn'){ h+='<div class="chips">'; YN.forEach(function(o){ h+='<label class="'+(v===o.v?'on':'')+'"><input type="radio" name="'+id+'" value="'+o.v+'"'+(v===o.v?' checked':'')+da+'>'+L(o.l)+'</label>'; }); h+='</div>'; }
   else if(f.type==='multi'){ var arr=v||[]; h+='<div class="chips">'; f.opts.forEach(function(o){ var on=arr.indexOf(o.v)>=0; h+='<label class="'+(on?'on':'')+'"><input type="checkbox" value="'+o.v+'"'+(on?' checked':'')+da+' data-multi="1">'+L(o.l)+'</label>'; }); h+='</div>'; }
+  /* student comment: where the answer came from and why */
+  var cv=a[f.id+'__c']||'';
+  h+='<div class="cmt"><label class="ct" for="'+id+'-c">💬 '+tl('Your comment','Izohingiz')+(f.req?'':' ('+tl('optional','ixtiyoriy')+')')+'</label><textarea id="'+id+'-c" rows="2" maxlength="300" data-lab="'+lab.id+'" data-f="'+f.id+'__c" data-cmt="1"'+(cv&&!cmtOk(cv)?' class="short"':'')+' placeholder="'+esc(tl('Where did you take it from (which screen or command, which line) and why did it come out this way?','Qayerdan oldingiz (qaysi ekran yoki buyruq, qaysi qator) va nega shunday chiqdi?'))+'">'+esc(cv)+'</textarea></div>';
   return h+'</div>';
 }
 function fbHtml(lab){ var a=A(lab.id), items=[]; try{ items=lab.fb(a)||[]; }catch(e){ items=[]; } return items.map(function(x){ return '<div class="'+x[0]+'">'+x[1]+'</div>'; }).join(''); }
@@ -697,12 +781,20 @@ function labHtml(lab,i){
   fieldsFor(lab).forEach(function(f){ h+=fieldHtml(lab,f); });
   if(lab.fixes){ var a=A(lab.id); h+='<div class="fld fixbox"><label class="l">🛠 '+t('fix')+'</label><div class="chips">'; lab.fixes.forEach(function(x){ var on=!!a[x.id]; h+='<label class="'+(on?'on':'')+'"><input type="checkbox" data-lab="'+lab.id+'" data-f="'+x.id+'" data-fix="1"'+(on?' checked':'')+'>'+L(x.l)+'</label>'; }); h+='</div></div>'; }
   h+='<div class="fb" id="fb-'+lab.id+'">'+fbHtml(lab)+'</div>';
+  /* screenshot after finishing the lab */
+  h+='<div class="shot" data-shot="'+lab.id+'"><span class="l">📸 '+tl('Screenshot — required, 1 to 3','Skrinshot — majburiy, 1 tadan 3 tagacha')+'</span>'+
+     '<div class="shot-hint"><b>'+tl('What to capture: ','Nimani suratga olish: ')+'</b>'+L(SHOTHINT[lab.id])+'</div>'+
+     '<div class="shot-row" id="shots-'+lab.id+'">'+shotsHtml(lab.id)+'</div>'+
+     '<div class="shot-add"><label class="btn btn-g btn-s">＋ '+tl('Add screenshot','Skrinshot qoʻshish')+'<input type="file" accept="image/*" multiple onchange="pickShots(\''+lab.id+'\',this)"></label>'+
+     '<span class="shot-tip">'+tl('On a computer: take it with Win+Shift+S, then press Ctrl+V while this lab is open.','Kompyuterda: Win+Shift+S bilan oling, keyin shu lab ochiq turganda Ctrl+V bosing.')+'</span><span class="shot-msg" id="smsg-'+lab.id+'"></span></div>'+
+     '<div class="shot-priv">⚠ '+tl('Before uploading, crop or cover passwords, phone numbers, e-mails and card details.','Yuklashdan oldin parol, telefon raqami, email va karta maʼlumotlarini qirqing yoki yoping.')+'</div></div>';
+  h+='<div id="left-'+lab.id+'">'+leftHtml(lab)+'</div>';
   if(i<LABS.length-1)h+='<div style="margin-top:14px;text-align:right"><button class="btn btn-g btn-s" onclick="nextLab(\''+lab.id+'\')">'+tl('Next lab','Keyingi lab')+' →</button></div>';
   else h+='<div style="margin-top:14px;text-align:right"><button class="btn btn-p btn-s" onclick="goResult()">'+t('to-result')+' →</button></div>';
-  h+='</div></div></div>';
+  h+='</div></div></div></div>';   /* right column, .cols, .lab-b, .lab */
   return h;
 }
-function renderLabs(){ document.getElementById('labs').innerHTML=LABS.map(labHtml).join(''); renderProgress(); renderResult(); }
+function renderLabs(){ document.getElementById('labs').innerHTML=LABS.map(labHtml).join(''); renderProgress(); renderResult(); renderDetail(); }
 function renderProgress(){
   var d=LABS.filter(function(l){return labStatus(l).done;}).length;
   document.getElementById('prog-t').textContent=d+' / '+LABS.length+' '+tl('labs','lab');
@@ -714,7 +806,8 @@ function refreshLab(id){
   var fb=document.getElementById('fb-'+id); if(fb)fb.innerHTML=fbHtml(lab);
   var s=labStatus(lab), el=document.getElementById('st-'+id);
   if(el){ el.className='lab-st '+(s.done?'done':(s.any?'part':'')); el.textContent=s.done?'✓ '+t('done'):(s.any?t('part')+' · '+s.n+'/'+s.of:t('todo')); }
-  renderProgress(); renderResult();
+  var lf=document.getElementById('left-'+id); if(lf)lf.innerHTML=leftHtml(lab);
+  renderProgress(); renderResult(); queueDetail();
 }
 
 /* ================= scoring ================= */
@@ -763,9 +856,37 @@ function renderResult(){
   r.fixes.forEach(function(f){ h+='<div class="rec"><span class="d ok"></span><span>'+esc(f)+'</span></div>'; });
   h+='</div></div>';
   var can=r.done===LABS.length;
-  h+='<div class="res-act"><button class="btn btn-p" id="send-btn" onclick="sendResult()"'+(can?'':' disabled')+'>'+(st.submitted?tl('Send again (update)','Qayta yuborish (yangilash)'):tl('Send to the teacher','Oʻqituvchiga yuborish'))+'</button><button class="btn btn-g" onclick="window.print()">'+tl('Save as PDF / print','PDF qilib saqlash / chop etish')+'</button><span class="msg" id="send-msg">'+(can?(st.submitted?'<span class="ok">✓ '+tl('Sent ','Yuborildi ')+esc(st.submitted)+'</span>':''):tl('Finish all 8 labs to send.','Yuborish uchun 8 ta labni ham bajaring.'))+'</span></div>';
+  h+='<div class="res-act"><button class="btn btn-p" id="send-btn" onclick="sendResult()"'+(can?'':' disabled')+'>'+(st.submitted?tl('Send again (update)','Qayta yuborish (yangilash)'):tl('Send to the teacher','Oʻqituvchiga yuborish'))+'</button><button class="btn btn-g" onclick="printReport()">'+tl('Save as PDF / print','PDF qilib saqlash / chop etish')+'</button><button class="btn btn-g" onclick="toggleDet()">'+(detOpen?tl('Hide details','Batafsilni yashirish')+' ▴':tl('Answers, comments, screenshots','Javoblar, izohlar, skrinshotlar')+' ▾')+'</button><span class="msg" id="send-msg">'+(can?(st.submitted?'<span class="ok">✓ '+tl('Sent ','Yuborildi ')+esc(st.submitted)+'</span>':''):tl('Finish all 8 labs — answers, comments and screenshots — to send.','Yuborish uchun 8 ta labning hammasini bajaring: javob, izoh va skrinshot.'))+'</span></div>';
+  h+='<div class="note no-print" style="margin-top:14px">📎 '+tl('Screenshots are not sent to the server — they are only inside your PDF. Press “Save as PDF”, then send the PDF file to the teacher.','Skrinshotlar serverga yuborilmaydi — ular faqat PDF ichida boʻladi. “PDF qilib saqlash” ni bosing va PDF faylni oʻqituvchiga yuboring.')+'</div>';
   host.innerHTML=h;
 }
+
+/* ================= detailed report (answers + comments + screenshots) ================= */
+var detOpen=false, detT=null;
+function ansText(f,v){ if(!filled(f,v))return '';
+  function lab(list,x){ var o=list.filter(function(y){return y.v===x;})[0]; return o?L(o.l):x; }
+  if(f.type==='sel')return lab(f.opts,v); if(f.type==='yn')return lab(YN,v);
+  if(f.type==='multi')return v.map(function(x){ return lab(f.opts,x); }).join('; ');
+  return String(v); }
+function detailHtml(){
+  var h='<div class="kicker">'+tl('Evidence','Dalillar')+'</div><h2 style="font-size:22px;margin-bottom:4px">'+tl('Answers, comments and screenshots','Javoblar, izohlar va skrinshotlar')+'</h2><div class="teacher">'+esc(st.student||'')+' · '+esc(st.group||'')+'</div>';
+  LABS.forEach(function(lab,i){ var a=A(lab.id);
+    h+='<div class="det-lab"><h3><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(L(lab.title))+'</h3><table class="btab"><tr><th class="q">'+tl('Question','Savol')+'</th><th class="a">'+tl('Answer','Javob')+'</th><th class="c">'+tl('Where from and why (student)','Qayerdan va nega (talaba)')+'</th></tr>';
+    fieldsFor(lab).forEach(function(f){ var tx=ansText(f,a[f.id]), c=String(a[f.id+'__c']||'').trim(); if(!f.req&&!tx&&!c)return;
+      h+='<tr><td>'+esc(L(f.label))+'</td><td class="'+(tx?'ans':'none')+'">'+(tx?esc(tx):'—')+'</td><td'+(f.req&&!cmtOk(c)?' class="none"':'')+'>'+(c?esc(c):'—')+'</td></tr>'; });
+    h+='</table>';
+    var fx=(lab.fixes||[]).filter(function(x){return a[x.id];}).map(function(x){return L(x.l);});
+    if(fx.length)h+='<div class="det-fix">🛠 '+esc(fx.join(' · '))+'</div>';
+    var sh=SHOTS[lab.id]||[];
+    h+=sh.length?'<div class="det-shots">'+sh.map(function(x){ return '<img src="'+x.url+'" alt="">'; }).join('')+'</div>':'<div class="det-noshot">'+tl('No screenshot','Skrinshot yoʻq')+'</div>';
+    h+='</div>'; });
+  return h; }
+function renderDetail(){ clearTimeout(detT); var host=document.getElementById('det-host'); if(!host)return; host.innerHTML=st.student?detailHtml():''; host.style.display=(detOpen&&st.briefDone)?'':'none'; }
+function queueDetail(){ clearTimeout(detT); detT=setTimeout(renderDetail,400); }
+window.toggleDet=function(){ detOpen=!detOpen; renderResult(); renderDetail(); if(detOpen)scrollTo2('det-host'); };
+/* make sure every screenshot is decoded before the print dialog opens */
+window.printReport=function(){ renderDetail(); var imgs=Array.prototype.slice.call(document.querySelectorAll('#det-host img'));
+  Promise.all(imgs.map(function(im){ return im.decode?im.decode().catch(function(){}):Promise.resolve(); })).then(function(){ window.print(); }); };
 
 /* ================= events ================= */
 document.addEventListener('input',onField); document.addEventListener('change',onField);
@@ -776,7 +897,7 @@ function onField(e){
   else if(el.getAttribute('data-fix')){ a[f]=el.checked; el.parentNode.classList.toggle('on',el.checked); }
   else if(el.type==='radio'){ if(e.type!=='change')return; a[f]=el.value; el.closest('.chips').querySelectorAll('label').forEach(function(lb){ lb.classList.toggle('on',lb.contains(el)); }); }
   else if(el.type==='number'){ var v=el.value; a[f]=v===''?'':String(Math.round(+v)); }
-  else a[f]=el.value;
+  else { a[f]=el.value; if(el.getAttribute('data-cmt'))el.classList.toggle('short',!!el.value.trim()&&!cmtOk(el.value)); }
   save(); refreshLab(lab);
 }
 window.toggleLab=function(id){ st.open=(st.open===id)?'':id; save(); document.querySelectorAll('.lab').forEach(function(x){ x.classList.toggle('open',x.id==='lab-'+st.open); }); if(st.open)scrollTo2('lab-'+id); };
@@ -788,6 +909,63 @@ window.copyCmd=function(btn){ var txt=btn.parentNode.querySelector('code').textC
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){}); else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');ok();}catch(e){} document.body.removeChild(ta); } };
 window.setLang=function(l){ LANG=l; try{localStorage.setItem(STORE+'-lang',l);}catch(e){} applyStatic(); buildGate(true); if(st.student){ renderLabs(); renderBrief(); } };
 window.setTheme=function(th){ document.documentElement.setAttribute('data-theme',th); try{localStorage.setItem(STORE+'-theme',th);}catch(e){} document.querySelectorAll('[data-theme-btn]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-theme-btn')===th); }); };
+
+/* ================= screenshots =================
+   Images are shrunk to ≤1600 px JPEG and kept in this browser (IndexedDB).
+   They are NOT sent to the server — they appear only in the report / PDF. */
+var IDB=null, MAXSHOT=3;
+function idbOpen(){ return new Promise(function(res){ try{ var r=indexedDB.open('nc-reallab-shots',1);
+  r.onupgradeneeded=function(){ r.result.createObjectStore('s',{keyPath:'k'}); };
+  r.onsuccess=function(){ IDB=r.result; res(IDB); }; r.onerror=function(){ res(null); }; r.onblocked=function(){ res(null); };
+  }catch(e){ res(null); } }); }
+function idbReq(mode,fn){ return new Promise(function(res){ if(!IDB)return res(null); try{ var tx=IDB.transaction('s',mode), q=fn(tx.objectStore('s'));
+  tx.oncomplete=function(){ res(q&&q.result!==undefined?q.result:true); }; tx.onerror=function(){ res(null); }; tx.onabort=function(){ res(null); };
+  }catch(e){ res(null); } }); }
+function dropUrls(){ Object.keys(SHOTS).forEach(function(id){ (SHOTS[id]||[]).forEach(function(x){ try{URL.revokeObjectURL(x.url);}catch(e){} }); }); SHOTS={}; }
+function loadShots(){ return idbReq('readonly',function(s){ return s.getAll(); }).then(function(all){
+  dropUrls();
+  (all||[]).filter(function(r){ return r.student===st.student&&r.group===st.group; }).sort(function(a,b){ return a.t-b.t; })
+    .forEach(function(r){ (SHOTS[r.lab]=SHOTS[r.lab]||[]).push({k:r.k,url:URL.createObjectURL(r.blob),w:r.w,h:r.h}); }); }); }
+function clearShots(){ dropUrls(); return idbReq('readwrite',function(s){ return s.clear(); }); }
+function compress(file){ return new Promise(function(res,rej){ var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){ var M=1600, w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1,M/Math.max(w,h)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(w*s)); c.height=Math.max(1,Math.round(h*s)); var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url); c.toBlob(function(b){ if(b)res({blob:b,w:c.width,h:c.height}); else rej(new Error('blob')); },'image/jpeg',0.74); };
+  img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('decode')); };
+  img.src=url; }); }
+function shotsHtml(id){ return (SHOTS[id]||[]).map(function(s,i){ return '<figure><img src="'+s.url+'" alt="'+tl('Screenshot ','Skrinshot ')+(i+1)+'" onclick="zoomShot(this.src)"><button class="x" title="'+tl('Delete','Oʻchirish')+'" onclick="delShot(\''+id+'\',\''+s.k+'\')">×</button></figure>'; }).join(''); }
+function shotMsg(id,txt){ var m=document.getElementById('smsg-'+id); if(m)m.textContent=txt||''; }
+function redrawShots(id){ var r=document.getElementById('shots-'+id); if(r)r.innerHTML=shotsHtml(id); refreshLab(id); }
+function addShots(id,files){
+  var list=Array.prototype.slice.call(files||[]).filter(function(f){ return f&&/^image\//.test(f.type); });
+  if(!list.length){ shotMsg(id,tl('Choose an image file (PNG or JPG).','Rasm fayl tanlang (PNG yoki JPG).')); return; }
+  shotMsg(id,''); var chain=Promise.resolve();
+  list.forEach(function(f){ chain=chain.then(function(){
+    if(shotCount(id)>=MAXSHOT){ shotMsg(id,tl('At most '+MAXSHOT+' screenshots per lab.','Har bir labga koʻpi bilan '+MAXSHOT+' ta skrinshot.')); return; }
+    return compress(f).then(function(c){
+      var rec={k:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),student:st.student,group:st.group,lab:id,t:Date.now(),blob:c.blob,w:c.w,h:c.h};
+      return idbReq('readwrite',function(s){ return s.put(rec); }).then(function(ok){
+        (SHOTS[id]=SHOTS[id]||[]).push({k:rec.k,url:URL.createObjectURL(c.blob),w:c.w,h:c.h});
+        if(!ok)shotMsg(id,tl('This browser keeps the picture only until the page is closed — save the PDF today.','Bu brauzer rasmni faqat sahifa yopilguncha saqlaydi — PDF ni bugunoq saqlang.')); });
+    }).catch(function(){ shotMsg(id,tl('This image could not be opened. Upload PNG or JPG.','Bu rasmni ochib boʻlmadi. PNG yoki JPG yuklang.')); });
+  }); });
+  chain.then(function(){ redrawShots(id); });
+}
+window.pickShots=function(id,inp){ addShots(id,inp.files); inp.value=''; };
+window.delShot=function(id,k){ var arr=SHOTS[id]||[], i=-1; arr.forEach(function(x,j){ if(x.k===k)i=j; }); if(i<0)return;
+  try{URL.revokeObjectURL(arr[i].url);}catch(e){} arr.splice(i,1); idbReq('readwrite',function(s){ return s.delete(k); }); shotMsg(id,''); redrawShots(id); };
+window.zoomShot=function(src){ var z=document.getElementById('zoom'); z.querySelector('img').src=src; z.classList.add('on'); };
+document.addEventListener('keydown',function(e){ if(e.key==='Escape')document.getElementById('zoom').classList.remove('on'); });
+/* Ctrl+V of an image goes into the lab that is open */
+document.addEventListener('paste',function(e){
+  if(!st.student||!st.briefDone||!st.open)return; var g=document.getElementById('gate'); if(g&&!g.classList.contains('hidden'))return;
+  var it=(e.clipboardData&&e.clipboardData.items)||[], fs=[]; for(var i=0;i<it.length;i++){ if(it[i].kind==='file'&&/^image\//.test(it[i].type)){ var f=it[i].getAsFile(); if(f)fs.push(f); } }
+  if(!fs.length)return; e.preventDefault(); addShots(st.open,fs); });
+function shotBox(e){ return e.target&&e.target.closest?e.target.closest('.shot'):null; }
+document.addEventListener('dragover',function(e){ var b=shotBox(e); if(b){ e.preventDefault(); b.classList.add('drag'); } });
+document.addEventListener('dragleave',function(e){ var b=shotBox(e); if(b)b.classList.remove('drag'); });
+document.addEventListener('drop',function(e){ var b=shotBox(e); if(!b)return; e.preventDefault(); b.classList.remove('drag'); addShots(b.getAttribute('data-shot'),e.dataTransfer&&e.dataTransfer.files); });
+var idbReady=idbOpen();
 
 /* ================= gate ================= */
 var gPhone='', gPc='';
@@ -805,10 +983,11 @@ window.pickPc=function(v){ gPc=v; chipRow(document.getElementById('g-pc'),PCS,gP
 window.gateCheck=function(){ document.getElementById('g-btn').disabled=!(document.getElementById('g-group').value&&document.getElementById('g-student').value&&gPhone); };
 window.enter=function(){
   var g=document.getElementById('g-group').value, s=document.getElementById('g-student').value; if(!g||!s||!gPhone)return;
-  if(st.student&&(st.student!==s||st.group!==g))st={group:'',student:'',phone:'',pc:'',ans:{},submitted:null,open:'scan',briefDone:false};  // another student on this device
+  if(st.student&&(st.student!==s||st.group!==g)){ st={group:'',student:'',phone:'',pc:'',ans:{},submitted:null,open:'scan',briefDone:false}; clearShots(); }  // another student on this device
   st.group=g; st.student=s; st.phone=gPhone; st.pc=gPc||'none'; save(); startApp();
 };
-function startApp(){ document.getElementById('gate').classList.add('hidden'); applyStatic(); renderLabs(); renderBrief(); if(!st.briefDone)window.scrollTo(0,0); }
+function startApp(){ document.getElementById('gate').classList.add('hidden'); applyStatic(); renderLabs(); renderBrief(); if(!st.briefDone)window.scrollTo(0,0);
+  idbReady.then(loadShots).then(function(){ LABS.forEach(function(l){ redrawShots(l.id); }); renderDetail(); }); }
 window.switchStudent=function(){ document.getElementById('gate').classList.remove('hidden'); };
 
 /* ================= submit ================= */
@@ -817,12 +996,20 @@ function jsonp(url,params){ return new Promise(function(res,rej){ var cb='__rl'+
   s.onerror=function(){ if(!done){ if(s.parentNode)s.parentNode.removeChild(s); rej(new Error('net')); } };
   s.src=url+(url.indexOf('?')<0?'?':'&')+Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&')+'&callback='+cb; document.head.appendChild(s);
   setTimeout(function(){ if(!done)rej(new Error('timeout')); },20000); }); }
+function payloadFor(maxC){ var ans={}, cm={}, sc={};
+  Object.keys(st.ans).forEach(function(lab){ var a=st.ans[lab], o={}, c={}, any=false;
+    Object.keys(a).forEach(function(k){ if(/__c$/.test(k)){ var v=String(a[k]||'').trim(); if(maxC>0&&v){ c[k.slice(0,-3)]=v.slice(0,maxC); any=true; } } else o[k]=a[k]; });
+    ans[lab]=o; if(any)cm[lab]=c; });
+  LABS.forEach(function(l){ sc[l.id]=shotCount(l.id); });
+  return {phone:st.phone,pc:st.pc,ans:ans,cm:cm,shots:sc}; }
 window.sendResult=function(){
   var m=document.getElementById('send-msg'), b=document.getElementById('send-btn'), r=compute();
   if(!REAL_ENDPOINT){ m.className='msg err'; m.textContent=tl('The teacher has not connected the server — save the report as PDF and send it.','Oʻqituvchi serverni ulamagan — hisobotni PDF qilib saqlang va yuboring.'); return; }
   b.disabled=true; m.className='msg'; m.textContent=tl('Sending…','Yuborilmoqda…');
-  var payload={phone:st.phone,pc:st.pc,ans:st.ans};
-  jsonp(REAL_ENDPOINT,{action:'submit',group:st.group,student:st.student,score:r.score,comp:r.comp,done:r.done,fixes:r.fixes.length,pos:r.posOk+'/'+r.pos.length,lang:LANG,data:JSON.stringify(payload)}).then(function(d){
+  /* comments travel inside the URL (JSONP), so shorten them if the request would get too long */
+  var data='', lims=[300,140,60,0];
+  for(var li=0;li<lims.length;li++){ data=JSON.stringify(payloadFor(lims[li])); if(encodeURIComponent(data).length<6500)break; }
+  jsonp(REAL_ENDPOINT,{action:'submit',group:st.group,student:st.student,score:r.score,comp:r.comp,done:r.done,fixes:r.fixes.length,pos:r.posOk+'/'+r.pos.length,lang:LANG,data:data}).then(function(d){
     if(!d||d.error){ b.disabled=false; m.className='msg err'; m.textContent=(d&&d.error==='not_in_roster')?tl('Your name is not in the list.','Ismingiz roʻyxatda yoʻq.'):tl('Could not send. Try again.','Yuborib boʻlmadi. Qayta urinib koʻring.'); return; }
     st.submitted=new Date().toLocaleString(); save(); renderResult();
   }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent=tl('No connection. Check the internet and try again.','Aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.'); });
