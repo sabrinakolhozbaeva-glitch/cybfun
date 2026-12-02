@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real qurilma laboratoriyasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#efe8da;--panel:#fbf8f1;--panel-2:#f3ede1;--border:#e4dbc8;--line:#e6decd;
+  --text:#2b2a20;--text-dim:#6b6652;--text-faint:#9a937d;
+  --accent:#b5793a;--accent-soft:rgba(201,150,58,.15);--accent-strong:#8f5c26;--gold:#c9963a;
+  --green:#6f7b45;--green-deep:#4f5a2d;--olive-soft:rgba(111,123,69,.12);
+  --success:#5f8a3a;--success-soft:rgba(95,138,58,.13);--danger:#c0573b;--danger-soft:rgba(192,87,59,.11);--warn:#b07a1c;--warn-soft:rgba(201,150,58,.16);
+  --shadow:0 1px 2px rgba(60,50,20,.05),0 18px 38px -24px rgba(80,62,25,.35);
+  --display:'Archivo',system-ui,sans-serif;--sans:'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1a14;--panel:#26251c;--panel-2:#2f2d22;--border:#3a3729;--line:#36332a;
+    --text:#f1ecdf;--text-dim:#c3bba3;--text-faint:#8c856e;
+    --accent:#e0aa5a;--accent-soft:rgba(224,170,90,.14);--accent-strong:#efc37e;--gold:#e0aa5a;
+    --green:#5c6838;--green-deep:#454f27;--olive-soft:rgba(195,207,151,.10);
+    --success:#9cc66a;--success-soft:rgba(156,198,106,.13);--danger:#ee8a6c;--danger-soft:rgba(238,138,108,.12);--warn:#e8b85a;--warn-soft:rgba(232,184,90,.14);
+    --shadow:0 18px 40px -26px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a14;--panel:#26251c;--panel-2:#2f2d22;--border:#3a3729;--line:#36332a;
+  --text:#f1ecdf;--text-dim:#c3bba3;--text-faint:#8c856e;
+  --accent:#e0aa5a;--accent-soft:rgba(224,170,90,.14);--accent-strong:#efc37e;--gold:#e0aa5a;
+  --green:#5c6838;--green-deep:#454f27;--olive-soft:rgba(195,207,151,.10);
+  --success:#9cc66a;--success-soft:rgba(156,198,106,.13);--danger:#ee8a6c;--danger-soft:rgba(238,138,108,.12);--warn:#e8b85a;--warn-soft:rgba(232,184,90,.14);
+  --shadow:0 18px 40px -26px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0}
+button{font-family:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 80px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.logo svg{width:24px;height:24px;stroke:#f6eedb}
+.top-t{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2}
+.top-s{font-size:12.5px;color:var(--text-dim)}
+.top-r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--text-dim);font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px}
+.seg button.on{background:var(--green);color:#f6eedb}
+.who{font-size:12.5px;font-weight:700;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 12px;color:var(--text-dim)}
+
+/* hero */
+.hero{padding:6px 0 4px}
+.kicker{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.08;max-width:20ch;margin-bottom:12px}
+.hero p{color:var(--text-dim);max-width:70ch;margin:0 0 18px;font-size:16px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.rule{background:var(--panel);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);font-size:13.5px;color:var(--text-dim)}
+.rule b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+
+/* progress */
+.prog{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:12px 0;margin:10px 0 14px}
+.prog-in{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:var(--shadow)}
+.prog-bar{flex:1;height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:999px;transition:width .3s}
+.prog-t{font-weight:800;font-size:13.5px;white-space:nowrap}
+.prog-dots{display:flex;gap:5px}
+.prog-dots a{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:var(--panel-2);color:var(--text-faint);cursor:pointer;text-decoration:none}
+.prog-dots a.done{background:var(--green);color:#f6eedb}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:14px;letter-spacing:.02em}
+.btn-p{background:var(--gold);color:#2b2a20}
+.btn-p:disabled{opacity:.5;cursor:not-allowed}
+.btn-g{background:var(--panel);color:var(--text);border:1.5px solid var(--border)}
+.btn-s{padding:8px 14px;font-size:12.5px}
+
+/* lab cards */
+.lab{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden;scroll-margin-top:84px}
+.lab-h{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none}
+.lab-n{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--accent);flex:0 0 auto;width:38px}
+.lab-ic{width:46px;height:46px;border-radius:15px;background:var(--olive-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
+.lab-t{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.25}
+.lab-g{font-size:13.5px;color:var(--text-dim);margin-top:2px}
+.lab-st{margin-left:auto;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--panel-2);color:var(--text-faint);white-space:nowrap}
+.lab-st.done{background:var(--success-soft);color:var(--success)}
+.lab-st.part{background:var(--warn-soft);color:var(--warn)}
+.chev{width:20px;height:20px;flex:0 0 auto;transition:transform .2s;stroke:var(--text-faint)}
+.lab.open .chev{transform:rotate(180deg)}
+.lab-b{display:none;padding:0 24px 24px;border-top:1px dashed var(--line)}
+.lab.open .lab-b{display:block}
+.why{background:var(--accent-soft);border-left:4px solid var(--gold);border-radius:0 16px 16px 0;padding:12px 16px;margin:18px 0;font-size:14px}
+.why b{color:var(--accent-strong)}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
+.sec-t{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);margin:6px 0 10px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.pl{background:var(--panel-2);border-radius:18px;padding:12px 14px}
+.pl-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin-bottom:6px}
+.pl-h span{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--green);color:#f6eedb}
+.pl ol{margin:0;padding-left:20px;font-size:13.8px;color:var(--text-dim)}
+.pl li{margin:3px 0}
+.pl li b{color:var(--text)}
+.cmd{display:flex;align-items:center;gap:8px;background:#2b2a20;color:#e9e3cf;border-radius:10px;padding:7px 10px;margin:5px 0;font-family:var(--mono);font-size:12.5px;overflow-x:auto}
+.cmd code{white-space:nowrap;flex:1}
+.cmd button{border:0;background:rgba(255,255,255,.12);color:#e9e3cf;font-size:11px;font-weight:700;border-radius:7px;padding:3px 8px;flex:0 0 auto}
+.note{font-size:13px;color:var(--text-dim);background:var(--olive-soft);border-radius:14px;padding:10px 12px;margin-top:4px}
+.fld{margin-bottom:14px}
+.fld label.l{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.fld .h{display:block;font-size:12.5px;color:var(--text-faint);margin:-3px 0 6px}
+.fld input[type=number],.fld input[type=text],.fld select,.fld textarea{width:100%;font:inherit;font-size:14.5px;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px}
+.fld textarea{min-height:74px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;background:var(--bg);border:1.5px solid var(--border);border-radius:999px;padding:7px 12px;cursor:pointer}
+.chips input{accent-color:var(--green);margin:0}
+.chips label.on{border-color:var(--green);background:var(--olive-soft)}
+.fixbox{border:1.5px dashed var(--green);border-radius:16px;padding:12px 14px;margin-top:6px}
+.fixbox .l{color:var(--green-deep)}
+:root[data-theme="dark"] .fixbox .l{color:var(--text)}
+.fb{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.fb div{font-size:13.5px;border-radius:12px;padding:9px 12px;line-height:1.45}
+.fb .ok{background:var(--success-soft);color:var(--success)}
+.fb .warn{background:var(--warn-soft);color:var(--warn)}
+.fb .bad{background:var(--danger-soft);color:var(--danger)}
+.fb .info{background:var(--panel-2);color:var(--text-dim)}
+.fb b{font-weight:800}
+
+/* gate */
+.gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.gate.hidden{display:none}
+.gate-c{background:var(--panel);border-radius:30px;box-shadow:var(--shadow);padding:30px;width:100%;max-width:520px}
+.gate-c h2{font-size:26px;margin:4px 0 6px}
+.gate-c p{color:var(--text-dim);margin:0 0 18px;font-size:14px}
+.gate-c .btn{width:100%;margin-top:6px}
+.err{color:var(--danger);font-size:13px;font-weight:700;min-height:18px;margin-top:8px}
+
+/* result */
+.res{background:var(--panel);border-radius:28px;box-shadow:var(--shadow);padding:24px;margin-top:26px;scroll-margin-top:84px}
+.res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.tile{background:var(--panel-2);border-radius:20px;padding:14px 16px}
+.tile .k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.tile .v{font-family:var(--display);font-weight:800;font-size:30px;margin:4px 0 0}
+.tile .s{font-size:12.5px;color:var(--text-dim)}
+.rec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
+.rec:first-child{border-top:0}
+.rec .d{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:0 0 auto}
+.rec .d.ok{background:var(--success)}.rec .d.bad{background:var(--danger)}.rec .d.warn{background:var(--warn)}
+.res-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.msg{font-size:13.5px;font-weight:700}
+.msg.ok{color:var(--success)}.msg.err{color:var(--danger)}
+.print-only{display:none}
+
+@media(max-width:860px){
+  .cols{grid-template-columns:1fr}
+  .rules,.res-grid{grid-template-columns:1fr}
+  .prog-dots{display:none}
+  .lab-h{padding:16px;gap:12px}
+  .lab-b{padding:0 16px 18px}
+  .lab-n{display:none}
+  .lab-g{display:none}
+  .lab-t{font-size:16px}
+  .hero h1{font-size:28px}
+  .lab-st{font-size:11px;padding:5px 9px}
+  .lab-ic{width:40px;height:40px;font-size:19px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .gate,.prog,.top-r,.hero .btn,.lab,.res-act,.no-print{display:none!important}
+  .res{box-shadow:none;border:1px solid #ccc}
+  .print-only{display:block}
+}
+
+/* briefing */
+.brief{margin:22px 0 8px}
+.brief-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.brief-top h2{font-size:26px}
+.brief-top .sub{color:var(--text-dim);font-size:14px;margin-top:4px}
+.brief-top .tag{margin-left:auto;font-size:12px;font-weight:800;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--text-dim)}
+.bcard{background:var(--panel);border-radius:26px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+.bcard-h{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.bcard-n{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--accent);width:34px;flex:0 0 auto}
+.bcard-h h3{font-size:19px;line-height:1.25}
+.bcard-h .labs{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bcard-h .labs span{font-size:11.5px;font-weight:800;background:var(--olive-soft);color:var(--green-deep);border-radius:999px;padding:4px 10px;white-space:nowrap}
+:root[data-theme="dark"] .bcard-h .labs span{color:var(--text)}
+.bcard p{margin:0 0 10px;color:var(--text-dim);font-size:14.8px}
+.bcard p b,.bcard li b{color:var(--text)}
+.bcard ul{margin:0 0 10px;padding-left:20px;color:var(--text-dim);font-size:14.6px}
+.bcard li{margin:4px 0}
+.btab{width:100%;border-collapse:separate;border-spacing:0;font-size:13.8px;margin:6px 0 10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.btab th{text-align:left;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);background:var(--panel-2);padding:8px 12px}
+.btab td{padding:8px 12px;border-top:1px solid var(--line);color:var(--text-dim);vertical-align:top}
+.btab td:first-child{font-weight:800;color:var(--text);white-space:nowrap}
+.lvl{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.lvl.bad{background:var(--danger-soft);color:var(--danger)}.lvl.warn{background:var(--warn-soft);color:var(--warn)}.lvl.ok{background:var(--success-soft);color:var(--success)}
+.remember{background:var(--accent-soft);border-left:4px solid var(--gold);border-radius:0 14px 14px 0;padding:10px 14px;font-size:14px;margin-top:6px}
+.remember b{color:var(--accent-strong)}
+.chsvg{width:100%;max-width:560px;display:block;margin:6px 0 12px}
+.brief-end{background:var(--green);color:#f6eedb;border-radius:26px;padding:22px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brief-end b{font-family:var(--display);font-size:18px;display:block}
+.brief-end span{font-size:14px;opacity:.85}
+.brief-end .btn{margin-left:auto}
+.brief.mini .bcard,.brief.mini .brief-end{display:none}
+.brief.mini .brief-top{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:14px 18px;cursor:pointer;align-items:center;margin-bottom:0}
+.brief.mini .brief-top h2{font-size:18px}
+@media(max-width:860px){ .bcard{padding:18px 16px} .bcard-n{display:none} .bcard-h{flex-wrap:wrap} .bcard-h .labs{margin-left:0;justify-content:flex-start} .btab{font-size:12.8px;table-layout:fixed} .btab td,.btab th{padding:7px 8px;overflow-wrap:anywhere} .btab td:first-child{white-space:normal} .lvl{white-space:normal} .brief-end .btn{margin-left:0;width:100%} }
+@media print{ .brief{display:none!important} }
+.teacher{font-size:14px;color:var(--text-dim);margin:0 0 12px}
+.teacher b{color:var(--accent-strong)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="gate" id="gate">
+  <div class="gate-c">
+    <h2 data-t="gate-h"></h2>
+    <div class="teacher" data-t="teacher"></div>
+    <p data-t="gate-p"></p>
+    <div class="fld"><label class="l" data-t="g-group"></label><select id="g-group" onchange="onGroup()"></select></div>
+    <div class="fld"><label class="l" data-t="g-student"></label><select id="g-student" onchange="gateCheck()"></select></div>
+    <div class="fld"><label class="l" data-t="g-phone"></label>
+      <div class="chips" id="g-phone"></div></div>
+    <div class="fld"><label class="l" data-t="g-pc"></label>
+      <div class="chips" id="g-pc"></div></div>
+    <button class="btn btn-p" id="g-btn" onclick="enter()" disabled data-t="g-btn"></button>
+    <div class="err" id="g-err"></div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:10px">
+      <div class="seg"><button data-lang="uz" onclick="setLang('uz')">UZ</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M2 9a14.5 14.5 0 0 1 20 0"/></svg></div>
+    <div><div class="top-t" data-t="top-t"></div><div class="top-s" data-t="top-s"></div></div>
+    <div class="top-r">
+      <button class="who" id="brief-btn" style="display:none" onclick="openBrief()" data-t="brief-btn"></button>
+      <span class="who" id="who"></span>
+      <div class="seg"><button data-lang="uz" onclick="setLang('uz')">UZ</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
+      <div class="seg"><button data-theme-btn="light" onclick="setTheme('light')">☀</button><button data-theme-btn="dark" onclick="setTheme('dark')">🌙</button></div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1 data-t="hero-h"></h1>
+    <div class="teacher" data-t="teacher" style="margin:-4px 0 12px"></div>
+    <p data-t="hero-p"></p>
+    <div class="rules">
+      <div class="rule"><b data-t="r1h"></b><span data-t="r1"></span></div>
+      <div class="rule"><b data-t="r2h"></b><span data-t="r2"></span></div>
+      <div class="rule"><b data-t="r3h"></b><span data-t="r3"></span></div>
+    </div>
+  </section>
+
+  <section class="brief" id="brief"></section>
+
+  <div class="prog no-print" id="prog">
+    <div class="prog-in">
+      <span class="prog-t" id="prog-t"></span>
+      <div class="prog-bar"><i id="prog-i" style="width:0"></i></div>
+      <div class="prog-dots" id="prog-dots"></div>
+      <button class="btn btn-p btn-s" onclick="goResult()" data-t="to-result"></button>
+    </div>
+  </div>
+
+  <div id="labs"></div>
+  <section class="res" id="result" style="display:none"></section>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= CONFIG ================= */
+var REAL_ENDPOINT="https://script.google.com/macros/s/AKfycbwvtbVJWoRskFsw5EM6wRGknqcEeic47Du7T8ij_G52OfifIlp1WsWI9XDW-mdbrPTfpQ/exec";   // Apps Script Web app URL (Code-reallab.gs). Boʻsh qolsa — natija faqat PDF/chop etish orqali saqlanadi.
+var STORE='nc-reallab-v1';
+
+/* ================= ROSTER ================= */
+var ROSTER = {
+  "LAW25-103B": ["O'ralova Xolida","Xolmurodova Visola","Raimjonova Durdona","Shokirov Ibrohim","Qosimov Samandar","Toxirova Guzal","Xudoyorova Gulzoda","Suvonqulov Davronbek","Rashidov Otajon","Ortiqova Marjona","Kamalitdin Ilhamitdin","O'ralova Zarnigor","Akromxojayev Boisxon","Obilov Azamat","Usmonov Jafarxon","Abdullayev Rasulbek"],
+  "ECO25-102A": ["Mirzoyev Mirzohid","Eshonqulova Mashhura","Inomjonov Saidxon","Yarashov Asilbek","To'raqulov Suxrob","Dusmurodov Sodiqjon","Kalilaeva Gulayim","Shomurodova Shohzoda","Mahmarzayev Sunnatbek","Yuldashev Javlonbek","Xudoykulov Xojiakbar","Ismanjonov Sardor","Shukirlayev Sherzod","G'ofurov Azamat","Jumaqulov Murod","Po'latova Mukarrama"],
+  "LAW25-104B": ["Obidov Ozodbek","Ibragimov Davlatbek","Tursunov Mehroj","Xursandova Anora","Rahmanaliyev Abdulaziz","Toychiyev Bahodir","Muhitdinov Muhammad Abdulaziz","Otamirzayev Ozodbek","Suyunova Parizoda","Ovlaqulov Ogabek","To'rayev Ravshanbek","Toshpolatova Gulsanam","Otaxonov Nurbek","Zoyirova Sarvinoz","Turabov Sardor","Xidirova Hilola"],
+  "LAW25-102A": ["Ma'rifova Mahliyo","Jabborova Durdona","Abdullayev Temur","Erkinov Ibrohim","Allaberdiyev Kamronbek","Maratova Botakoz","Abdufattaqov Abduvohid","Abdurahmonova Dildora","Boltaboyeva Durdona","Eshdavlatova Mohichehra","Mustafoyev Kamron","Ibragimova Lobar","Abdiqayumova Shahzoda","Abdurashidova Rano","Asatullayev Ilyos"],
+  "MNG25-101B": ["Saidov Mirzohid","Temirov Ramazon","Jurakulov Voris","Abdurazakov Nodirbek","Odilov Abrorjon","Rayimixonov Sayyidafzalxon","Nuriddinova Dilnura","Jumayev Kamronbek","Orifjanov Xasan","Jamalxodjayev Muhammadxoja","To'rayeva Dilafruz","Norxo'jayeva Adibabonu","Ismoilov Muhammadrizo","Qurbonov Shoxjaxon","Safarov Ulug'bek"],
+  "ECO25-101A": ["Keldixonov Adhambek","Batirbekov Oybek","Abduvahidov Azizbek","Orazbaeva Guldana","Husanov Ogabek","Abdulhamidov Diyorbek","Abduqahorov Azizbek","Turgunboyev Fayzulloh","Valijonov Mirzakbar","Sarimsaqov Isomiddin","Alimov Bekpolat","Ahmadjonov Dilshodbek"]
+};
+
+/* ================= i18n ================= */
+var LANG='uz';
+function tl(en,uz){ return LANG==='uz'?uz:en; }
+function L(o){ return o==null?'':(typeof o==='string'?o:(LANG==='uz'?o.uz:o.en)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var STR={
+  'top-t':{en:'Wireless & Mobile Security',uz:'Simsiz tarmoqlar va mobil qurilmalar xavfsizligi'},
+  'top-s':{en:'Hands-on lab on your own phone and laptop',uz:'Oʻz telefoningiz va noutbukingizda amaliy mashgʻulot'},
+  'teacher':{en:'Teacher: <b>Sabrina Bazarbaevna</b>',uz:'Oʻqituvchi: <b>Sabrina Bazarbaevna</b>'},
+  'gate-h':{en:'Real-device lab',uz:'Real qurilma laboratoriyasi'},
+  'gate-p':{en:'Choose your group, your name and the devices you have with you. The steps will be shown for exactly those devices.',uz:'Guruhingiz, ismingiz va yoningizdagi qurilmalarni tanlang. Qadamlar aynan shu qurilmalar uchun koʻrsatiladi.'},
+  'g-group':{en:'Group',uz:'Guruh'},'g-student':{en:'Student',uz:'Talaba'},
+  'g-phone':{en:'Your phone',uz:'Telefoningiz'},'g-pc':{en:'Your computer (if you have one)',uz:'Kompyuteringiz (boʻlsa)'},
+  'g-btn':{en:'Start the lab',uz:'Labni boshlash'},
+  'hero-h':{en:'Check the security of your own devices',uz:'Oʻz qurilmalaringiz xavfsizligini tekshiring'},
+  'hero-p':{en:'First read the short briefing below — the labs open after it. No simulation and no flags this time. You will open the real settings of your phone and laptop, measure the Wi-Fi around you, find what is risky and fix it. For every lab write down what you saw — you get feedback straight away and a personal report at the end.',uz:'Avval quyidagi qisqa brifingni oʻqing — lablar undan keyin ochiladi. Bu safar simulyatsiya ham, flag ham yoʻq. Telefon va noutbukingizning haqiqiy sozlamalarini ochasiz, atrofdagi Wi-Fi ni oʻlchaysiz, xavfli joylarni topib tuzatasiz. Har bir labda nimani koʻrganingizni yozing — darhol izoh olasiz, oxirida esa shaxsiy hisobot chiqadi.'},
+  'r1h':{en:'Only your own devices',uz:'Faqat oʻz qurilmangiz'},
+  'r1':{en:'Never connect to, test or attack someone else’s network or phone. Looking at the list of networks around you is fine.',uz:'Birovning tarmogʻi yoki telefoniga ulanmang, sinamang, hujum qilmang. Atrofdagi tarmoqlar roʻyxatini koʻrish mumkin.'},
+  'r2h':{en:'Personal data stays with you',uz:'Shaxsiy maʼlumot sizda qoladi'},
+  'r2':{en:'Do not type passwords, PIN codes, MAC addresses or network names here. Counts and yes/no answers are enough.',uz:'Bu yerga parol, PIN kod, MAC manzil yoki tarmoq nomlarini yozmang. Sonlar va ha/yoʻq javoblari yetarli.'},
+  'r3h':{en:'Graded for work, not for your phone',uz:'Ish baholanadi, telefon emas'},
+  'r3':{en:'An old phone does not lower your grade. Your grade is how fully and carefully you completed the labs.',uz:'Eski telefon bahoni tushirmaydi. Baho — labni qanchalik toʻliq va diqqat bilan bajarganingiz.'},
+  'brief-btn':{en:'📘 Briefing',uz:'📘 Brifing'},
+  'to-result':{en:'My report',uz:'Hisobotim'},
+  'copy':{en:'copy',uz:'nusxa'},'copied':{en:'copied',uz:'olindi'},
+  'done':{en:'Done',uz:'Bajarildi'},'part':{en:'In progress',uz:'Jarayonda'},'todo':{en:'Not started',uz:'Boshlanmagan'},
+  'steps':{en:'How to find it',uz:'Qanday topiladi'},'answers':{en:'What you found',uz:'Nimani topdingiz'},
+  'fix':{en:'What I fixed right now',uz:'Hozir nimani tuzatdim'},
+  'pick':{en:'— choose —',uz:'— tanlang —'}
+};
+function t(k){ return STR[k]?L(STR[k]):k; }
+
+/* ================= devices ================= */
+var PHONES=[{id:'android',l:{en:'Android',uz:'Android'}},{id:'iphone',l:{en:'iPhone',uz:'iPhone'}}];
+var PCS=[{id:'windows',l:{en:'Windows',uz:'Windows'}},{id:'mac',l:{en:'macOS',uz:'macOS'}},{id:'linux',l:{en:'Linux',uz:'Linux'}}];
+var PNAME={android:'Android',iphone:'iPhone',windows:'Windows',mac:'macOS',linux:'Linux'};
+
+var YN=[{v:'yes',l:{en:'Yes',uz:'Ha'}},{v:'no',l:{en:'No',uz:'Yoʻq'}},{v:'unk',l:{en:'Could not find',uz:'Topa olmadim'}}];
+function S(en,uz){ return {en:en,uz:uz}; }
+
+/* ================= LABS =================
+   steps: per platform → list of {en,uz} (may contain <b>) or {cmd:'...'} */
+var LABS=[
+ {id:'scan',ic:'📡',
+  title:S('Map the Wi-Fi around you','Atrofingizdagi Wi-Fi xaritasi'),
+  goal:S('Count the networks, bands and channels in the classroom and choose the best 2.4 GHz channel.','Auditoriyadagi tarmoqlar, diapazon va kanallarni sanang hamda eng yaxshi 2.4 GHz kanalni tanlang.'),
+  why:S('<b>Why:</b> on 2.4 GHz only channels <b>1, 6 and 11</b> do not overlap. Networks on 3, 4, 9… interfere with two channels at once. Open networks are where evil twins hide.','<b>Nega:</b> 2.4 GHz da faqat <b>1, 6 va 11</b>-kanallar bir-birini qoplamaydi. 3, 4, 9… kanaldagi tarmoqlar bir vaqtda ikki kanalga xalaqit beradi. Ochiq tarmoqlar — evil twin yashirinadigan joy.'),
+  steps:{
+   android:[S('Install <b>WiFiAnalyzer</b> (open-source, by VREM) from Google Play.','Google Play dan <b>WiFiAnalyzer</b> (ochiq kodli, VREM) ilovasini oʻrnating.'),S('Open <b>Channel Rating</b> and <b>Access Points</b>. Switch between <b>2.4 GHz</b> and <b>5 GHz</b> at the top.','<b>Channel Rating</b> va <b>Access Points</b> boʻlimlarini oching. Yuqorida <b>2.4 GHz</b> / <b>5 GHz</b> ni almashtiring.'),S('Android limits scans to 4 per 2 minutes — if the list freezes, wait a minute.','Android 2 daqiqada 4 marta skanerlashga ruxsat beradi — roʻyxat qotib qolsa, bir daqiqa kuting.')],
+   iphone:[S('An iPhone cannot list nearby channels. Use your laptop, or <b>work together with a classmate</b> who has Android or a laptop.','iPhone atrofdagi kanallarni koʻrsata olmaydi. Noutbukdan foydalaning yoki Android/noutbuki bor <b>kursdosh bilan birga ishlang</b>.')],
+   windows:[S('Open <b>Command Prompt</b> and run:','<b>Command Prompt</b> ni oching va bajaring:'),{cmd:'netsh wlan show networks mode=bssid'},S('For each network look at <b>Authentication</b>, <b>Band</b> and <b>Channel</b>.','Har bir tarmoqda <b>Authentication</b>, <b>Band</b> va <b>Channel</b> qatorlariga qarang.')],
+   mac:[S('Hold <b>Option ⌥</b> → Apple menu → <b>System Information</b> → Network → <b>Wi-Fi</b>.','<b>Option ⌥</b> ni bosib turing → Apple menyusi → <b>System Information</b> → Network → <b>Wi-Fi</b>.'),S('Read <b>Other Local Wi-Fi Networks</b> (channel, security, signal). Or in Terminal:','<b>Other Local Wi-Fi Networks</b> boʻlimini oʻqing (kanal, xavfsizlik, signal). Yoki Terminal da:'),{cmd:'system_profiler SPAirPortDataType'}],
+   linux:[S('In a terminal run:','Terminalda bajaring:'),{cmd:'nmcli -f SSID,CHAN,FREQ,SIGNAL,SECURITY dev wifi list'}]
+  },
+  fields:[
+   {id:'total',type:'num',req:1,label:S('How many networks do you see in total?','Jami nechta tarmoq koʻrinyapti?')},
+   {id:'g24',type:'num',req:1,label:S('…of them on 2.4 GHz','…shundan 2.4 GHz da')},
+   {id:'g5',type:'num',req:1,label:S('…of them on 5 GHz (or 6 GHz)','…shundan 5 GHz (yoki 6 GHz) da')},
+   {id:'ch1',type:'num',req:1,label:S('2.4 GHz: networks on channel 1','2.4 GHz: 1-kanaldagi tarmoqlar')},
+   {id:'ch6',type:'num',req:1,label:S('2.4 GHz: networks on channel 6','2.4 GHz: 6-kanaldagi tarmoqlar')},
+   {id:'ch11',type:'num',req:1,label:S('2.4 GHz: networks on channel 11','2.4 GHz: 11-kanaldagi tarmoqlar')},
+   {id:'chx',type:'num',req:1,label:S('2.4 GHz: networks on any other channel (2–5, 7–10, 12, 13)','2.4 GHz: boshqa kanallardagi tarmoqlar (2–5, 7–10, 12, 13)')},
+   {id:'open',type:'num',req:1,label:S('Open networks (no password)','Ochiq tarmoqlar (parolsiz)')},
+   {id:'wpa3',type:'num',req:1,label:S('Networks with WPA3','WPA3 li tarmoqlar')},
+   {id:'pick',type:'sel',req:1,label:S('If you installed a new 2.4 GHz access point here, which channel would you choose?','Shu yerga yangi 2.4 GHz kirish nuqtasi oʻrnatsangiz, qaysi kanalni tanlaysiz?'),opts:[{v:'1',l:S('Channel 1','1-kanal')},{v:'6',l:S('Channel 6','6-kanal')},{v:'11',l:S('Channel 11','11-kanal')},{v:'other',l:S('Another channel','Boshqa kanal')}]}
+  ],
+  fb:function(a){ var o=[];
+   if(isNum(a.total)&&isNum(a.g24)&&isNum(a.g5)&&(+a.g24)+(+a.g5)>(+a.total)+2)o.push(['warn',tl('2.4 GHz + 5 GHz is larger than the total. A dual-band router shows up twice — count it once in "total" or count both bands in the total.','2.4 GHz + 5 GHz jamidan katta. Ikki diapazonli router ikki marta koʻrinadi — jamida ham ikkalasini sanang.')]);
+   if(isNum(a.ch1)&&isNum(a.ch6)&&isNum(a.ch11)){
+     var c={'1':+a.ch1,'6':+a.ch6,'11':+a.ch11}, best=Object.keys(c).sort(function(x,y){return c[x]-c[y];})[0], min=c[best];
+     var ties=Object.keys(c).filter(function(k){return c[k]===min;});
+     if(a.pick==='other')o.push(['bad',tl('Another channel would overlap two of 1/6/11 at once. Always choose 1, 6 or 11.','Boshqa kanal 1/6/11 dan ikkitasini birdan qoplaydi. Doim 1, 6 yoki 11 ni tanlang.')]);
+     else if(a.pick){ if(ties.indexOf(a.pick)>=0)o.push(['ok',tl('Right — channel '+a.pick+' is the least crowded of 1/6/11 here ('+c[a.pick]+' networks).','Toʻgʻri — bu yerda 1/6/11 ichida '+a.pick+'-kanal eng boʻsh ('+c[a.pick]+' ta tarmoq).')]);
+       else o.push(['warn',tl('By your own numbers channel '+ties.join(' or ')+' is less crowded ('+min+' networks) than '+a.pick+' ('+c[a.pick]+').','Oʻz sonlaringizga koʻra '+ties.join(' yoki ')+'-kanal ('+min+' ta) '+a.pick+'-kanaldan ('+c[a.pick]+' ta) boʻshroq.')]); }
+   }
+   if(isNum(a.chx)&&+a.chx>0)o.push(['info',tl(a.chx+' network(s) sit on overlapping channels — badly configured, they slow down everyone nearby.',a.chx+' ta tarmoq qoplanuvchi kanalda — notoʻgʻri sozlangan, atrofdagilarning hammasini sekinlashtiradi.')]);
+   if(isNum(a.open)&&+a.open>0)o.push(['warn',tl(a.open+' open network(s): anyone can create a fake one with the same name. Never log in to anything over them without a VPN.',a.open+' ta ochiq tarmoq: istalgan odam xuddi shu nomli soxtasini yarata oladi. VPN siz ular orqali hech qayerga kirmang.')]);
+   if(isNum(a.wpa3)&&isNum(a.total)&&+a.total>0)o.push(['info',tl('WPA3 share here: '+Math.round(100*a.wpa3/a.total)+'%. Most networks still rely on WPA2.','Bu yerda WPA3 ulushi: '+Math.round(100*a.wpa3/a.total)+'%. Aksariyat tarmoqlar hali WPA2 da.')]);
+   return o; }
+ },
+ {id:'conn',ic:'🔐',
+  title:S('Your own connection','Oʻz ulanishingiz'),
+  goal:S('Find out how the network you are connected to right now is protected.','Hozir ulangan tarmogʻingiz qanday himoyalanganini aniqlang.'),
+  why:S('<b>Why:</b> WEP and WPA-TKIP can be broken; an open network sends everything in the clear. Signal strength in dBm: −30…−50 excellent, −60 good, −70 weak, −80 almost lost.','<b>Nega:</b> WEP va WPA-TKIP ni buzish mumkin; ochiq tarmoq hammasini ochiq holda uzatadi. Signal kuchi dBm da: −30…−50 aʼlo, −60 yaxshi, −70 kuchsiz, −80 deyarli yoʻq.'),
+  steps:{
+   android:[S('Settings → <b>Network & internet</b> → <b>Internet</b> → tap ⚙ next to your network (Samsung: Connections → Wi-Fi → ⚙).','Sozlamalar → <b>Network & internet</b> → <b>Internet</b> → tarmoq yonidagi ⚙ (Samsung: Connections → Wi-Fi → ⚙).'),S('Read <b>Security</b> and <b>Frequency</b>.','<b>Security</b> va <b>Frequency</b> qatorlarini oʻqing.')],
+   iphone:[S('Settings → <b>Wi-Fi</b> → ⓘ next to your network.','Sozlamalar → <b>Wi-Fi</b> → tarmoq yonidagi ⓘ.'),S('If you see <b>“Weak Security”</b>, the network uses WEP, WPA or TKIP. iPhone does not show the exact type otherwise — check it on a laptop if you can.','<b>“Weak Security”</b> yozuvi boʻlsa — tarmoq WEP, WPA yoki TKIP da. Aks holda iPhone aniq turini koʻrsatmaydi — imkon boʻlsa noutbukda tekshiring.')],
+   windows:[{cmd:'netsh wlan show interfaces'},S('Read <b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b>. Signal in % → dBm ≈ (% ÷ 2) − 100.','<b>Authentication</b>, <b>Cipher</b>, <b>Band</b>, <b>Channel</b>, <b>Signal</b> ni oʻqing. Signal % da → dBm ≈ (% ÷ 2) − 100.')],
+   mac:[S('Hold <b>Option ⌥</b> and click the Wi-Fi icon in the menu bar.','<b>Option ⌥</b> ni bosib, menyu satridagi Wi-Fi belgisini bosing.'),S('Read <b>Security</b>, <b>Channel</b> and <b>RSSI</b> (dBm).','<b>Security</b>, <b>Channel</b> va <b>RSSI</b> (dBm) ni oʻqing.')],
+   linux:[{cmd:'nmcli -f IN-USE,SSID,CHAN,SIGNAL,SECURITY dev wifi'},S('The line with <b>*</b> is your network.','<b>*</b> belgili qator — sizning tarmogʻingiz.')]
+  },
+  fields:[
+   {id:'sec',type:'sel',req:1,label:S('Security of your network','Tarmogʻingiz xavfsizligi'),opts:[{v:'open',l:S('Open (no password)','Ochiq (parolsiz)')},{v:'wep',l:S('WEP','WEP')},{v:'wpa',l:S('WPA / TKIP','WPA / TKIP')},{v:'wpa2',l:S('WPA2-Personal','WPA2-Personal')},{v:'wpa23',l:S('WPA2/WPA3 (transition)','WPA2/WPA3 (oʻtish rejimi)')},{v:'wpa3',l:S('WPA3-Personal','WPA3-Personal')},{v:'ent',l:S('WPA2/WPA3-Enterprise (802.1X)','WPA2/WPA3-Enterprise (802.1X)')},{v:'unk',l:S('Could not find','Topa olmadim')}]},
+   {id:'band',type:'sel',req:1,label:S('Band','Diapazon'),opts:[{v:'2',l:S('2.4 GHz','2.4 GHz')},{v:'5',l:S('5 GHz','5 GHz')},{v:'6',l:S('6 GHz','6 GHz')},{v:'unk',l:S('Could not find','Topa olmadim')}]},
+   {id:'dbm',type:'num',req:0,label:S('Signal strength in dBm (e.g. −58) — if you can find it','Signal kuchi dBm da (masalan −58) — topa olsangiz'),hint:S('Enter a negative number.','Manfiy son kiriting.')},
+   {id:'where',type:'sel',req:1,label:S('What kind of network is it?','Bu qanday tarmoq?'),opts:[{v:'uni',l:S('University / work','Universitet / ish')},{v:'home',l:S('Home','Uy')},{v:'hot',l:S('Mobile hotspot','Mobil hotspot')},{v:'pub',l:S('Public (café, mall…)','Ommaviy (kafe, savdo markazi…)')},{v:'cell',l:S('Not on Wi-Fi — mobile data','Wi-Fi da emasman — mobil internet')}]}
+  ],
+  fb:function(a){ var o=[];
+   var m={open:['bad',tl('Open network: everything that is not HTTPS can be read by anyone nearby. Use a VPN here.','Ochiq tarmoq: HTTPS boʻlmagan hamma narsani yaqindagi istalgan odam oʻqiy oladi. Bu yerda VPN dan foydalaning.')],
+     wep:['bad',tl('WEP is broken in minutes. This network must be moved to WPA2-AES or WPA3.','WEP bir necha daqiqada buziladi. Bu tarmoq WPA2-AES yoki WPA3 ga oʻtkazilishi shart.')],
+     wpa:['bad',tl('WPA/TKIP is outdated and weak. The router should be switched to WPA2-AES or WPA3.','WPA/TKIP eskirgan va zaif. Router WPA2-AES yoki WPA3 ga oʻtkazilishi kerak.')],
+     wpa2:['ok',tl('WPA2-Personal with AES is acceptable. Its weak point is the shared password — if it is short, it can be cracked offline from a captured handshake.','AES li WPA2-Personal maqbul. Zaif tomoni — umumiy parol: qisqa boʻlsa, ushlangan handshake dan offline buzish mumkin.')],
+     wpa23:['ok',tl('Transition mode: WPA3 devices use SAE, older devices still use WPA2. A good step towards WPA3.','Oʻtish rejimi: WPA3 qurilmalar SAE dan, eski qurilmalar WPA2 dan foydalanadi. WPA3 sari yaxshi qadam.')],
+     wpa3:['ok',tl('WPA3-SAE: the password cannot be cracked offline and management frames are protected. The best option for a personal network.','WPA3-SAE: parolni offline buzib boʻlmaydi, boshqaruv freymlari himoyalangan. Shaxsiy tarmoq uchun eng yaxshi variant.')],
+     ent:['ok',tl('802.1X: every user logs in with their own account or certificate and gets a unique key. This is how companies do it.','802.1X: har bir foydalanuvchi oʻz hisobi yoki sertifikati bilan kiradi va alohida kalit oladi. Kompaniyalar shunday qiladi.')]};
+   if(m[a.sec])o.push(m[a.sec]);
+   if(a.where==='pub'&&a.sec&&a.sec!=='ent')o.push(['warn',tl('On public Wi-Fi even a password does not protect you from other guests who know it. Use a full-tunnel VPN.','Ommaviy Wi-Fi da parol boʻlsa ham, uni biladigan boshqa mehmonlardan himoya qilmaydi. Toʻliq tunnelli VPN ishlating.')]);
+   if(isNum(a.dbm)){ var d=+a.dbm; if(d>0)o.push(['warn',tl('dBm values are negative, e.g. −58.','dBm qiymatlari manfiy boʻladi, masalan −58.')]); else o.push(['info',d>=-50?tl('Excellent signal.','Aʼlo signal.'):d>=-67?tl('Good signal.','Yaxshi signal.'):d>=-75?tl('Weak signal — expect slow speed.','Kuchsiz signal — tezlik past boʻladi.'):tl('Very weak signal.','Juda kuchsiz signal.')]); }
+   if(a.band==='2'&&a.where!=='cell')o.push(['info',tl('You are on 2.4 GHz: longer range, but fewer channels and more interference than 5 GHz.','Siz 2.4 GHz dasiz: masofasi uzoq, lekin 5 GHz ga qaraganda kanallar kam va xalaqit koʻp.')]);
+   return o; }
+ },
+ {id:'mac',ic:'🎭',
+  title:S('Private (random) MAC address','Shaxsiy (tasodifiy) MAC manzil'),
+  goal:S('Check that your phone does not use its real hardware address on Wi-Fi.','Telefoningiz Wi-Fi da haqiqiy apparat manzilini ishlatmasligini tekshiring.'),
+  why:S('<b>Why:</b> a phone with Wi-Fi on keeps sending probe requests. With a fixed MAC, shops and attackers can track where you go. A random MAC per network breaks this tracking.','<b>Nega:</b> Wi-Fi yoqiq telefon doim probe request yuboradi. MAC oʻzgarmas boʻlsa, doʻkonlar va hujumchilar qayerga borganingizni kuzata oladi. Har bir tarmoq uchun tasodifiy MAC bu kuzatuvni buzadi.'),
+  steps:{
+   android:[S('Wi-Fi → ⚙ next to your network → <b>Privacy</b> → <b>Use randomized MAC</b> (Samsung: <b>MAC address type → Randomized MAC</b>).','Wi-Fi → tarmoq yonidagi ⚙ → <b>Privacy</b> → <b>Use randomized MAC</b> (Samsung: <b>MAC address type → Randomized MAC</b>).'),S('Compare the MAC shown there with Settings → About phone → <b>Wi-Fi MAC address</b>. Do not write either of them here.','U yerdagi MAC ni Sozlamalar → Telefon haqida → <b>Wi-Fi MAC address</b> bilan solishtiring. Ikkalasini ham bu yerga yozmang.')],
+   iphone:[S('Settings → Wi-Fi → ⓘ → <b>Private Wi-Fi Address</b> (on newer iOS: Off / Fixed / Rotating).','Sozlamalar → Wi-Fi → ⓘ → <b>Private Wi-Fi Address</b> (yangi iOS da: Off / Fixed / Rotating).'),S('Compare the <b>Wi-Fi Address</b> shown there with Settings → General → About → <b>Wi-Fi Address</b>.','U yerdagi <b>Wi-Fi Address</b> ni Sozlamalar → Umumiy → Haqida → <b>Wi-Fi Address</b> bilan solishtiring.')],
+   windows:[S('Settings → Network & internet → Wi-Fi → <b>Random hardware addresses</b>.','Sozlamalar → Network & internet → Wi-Fi → <b>Random hardware addresses</b>.')],
+   mac:[S('System Settings → Wi-Fi → Details next to your network → <b>Private Wi-Fi address</b> (macOS 15+).','System Settings → Wi-Fi → tarmoq yonidagi Details → <b>Private Wi-Fi address</b> (macOS 15+).')]
+  },
+  fields:[
+   {id:'rand',type:'sel',req:1,label:S('Random / private MAC on your phone','Telefoningizda tasodifiy / shaxsiy MAC'),opts:[{v:'rot',l:S('On — changes over time (Rotating)','Yoqiq — vaqt oʻtishi bilan oʻzgaradi (Rotating)')},{v:'on',l:S('On — per network','Yoqiq — har bir tarmoq uchun')},{v:'off',l:S('Off — real address','Oʻchiq — haqiqiy manzil')},{v:'unk',l:S('Could not find','Topa olmadim')}]},
+   {id:'diff',type:'yn',req:1,label:S('Is the address used on Wi-Fi different from the phone’s real Wi-Fi MAC?','Wi-Fi da ishlatilayotgan manzil telefonning haqiqiy Wi-Fi MAC idan farq qiladimi?')},
+   {id:'local',type:'yn',req:0,label:S('Bonus: is the second character of the random MAC 2, 6, A or E?','Bonus: tasodifiy MAC ning ikkinchi belgisi 2, 6, A yoki E mi?'),hint:S('Such addresses are “locally administered” — the sign of a random MAC.','Bunday manzillar “mahalliy boshqariladigan” — tasodifiy MAC belgisi.')}
+  ],
+  fixes:[{id:'fx_rand',l:S('I turned the random/private MAC on','Tasodifiy/shaxsiy MAC ni yoqdim')}],
+  fb:function(a){ var o=[];
+   if(a.rand==='off'&&!a.fx_rand)o.push(['bad',tl('Your phone uses its real MAC — it can be tracked between places. Turn the random MAC on (and tick the box below).','Telefoningiz haqiqiy MAC ni ishlatyapti — joydan joyga kuzatilishi mumkin. Tasodifiy MAC ni yoqing (va pastdagi belgini qoʻying).')]);
+   if(a.rand==='off'&&a.fx_rand)o.push(['ok',tl('Fixed — your phone now uses a random MAC on this network.','Tuzatildi — telefoningiz endi bu tarmoqda tasodifiy MAC ishlatadi.')]);
+   if(a.rand==='on'||a.rand==='rot')o.push(['ok',tl('Good — your phone hides its real address.','Yaxshi — telefoningiz haqiqiy manzilini yashiryapti.')]);
+   if((a.rand==='on'||a.rand==='rot')&&a.diff==='no')o.push(['warn',tl('Random MAC is on, but the addresses are the same? Check again: compare the address in the network details with About phone.','Tasodifiy MAC yoqiq, lekin manzillar bir xilmi? Qayta tekshiring: tarmoq tafsilotidagi manzilni “Telefon haqida” bilan solishtiring.')]);
+   if(a.local==='yes')o.push(['ok',tl('Correct — x2/x6/xA/xE means a locally administered (random) address.','Toʻgʻri — x2/x6/xA/xE mahalliy boshqariladigan (tasodifiy) manzilni bildiradi.')]);
+   return o; }
+ },
+ {id:'saved',ic:'🗂️',
+  title:S('Saved networks','Saqlangan tarmoqlar'),
+  goal:S('Clean up the list of networks your devices join automatically.','Qurilmangiz avtomatik ulanadigan tarmoqlar roʻyxatini tozalang.'),
+  why:S('<b>Why:</b> your phone automatically joins any network with a saved name. If “Free_WiFi” from a café is saved, an attacker only needs to broadcast that name — this is exactly how an evil twin catches people.','<b>Nega:</b> telefon saqlangan nomdagi istalgan tarmoqqa avtomatik ulanadi. Kafedagi “Free_WiFi” saqlangan boʻlsa, hujumchiga shu nomni tarqatish kifoya — evil twin odamlarni aynan shunday tutadi.'),
+  steps:{
+   android:[S('Settings → Network & internet → Internet → <b>Saved networks</b> (Samsung: Wi-Fi → ⋮ → <b>Manage networks</b>).','Sozlamalar → Network & internet → Internet → <b>Saved networks</b> (Samsung: Wi-Fi → ⋮ → <b>Manage networks</b>).'),S('Delete open networks and networks you no longer use.','Ochiq va endi ishlatmaydigan tarmoqlarni oʻchiring.')],
+   iphone:[S('Settings → Wi-Fi → <b>Edit</b> (top right) → Known Networks.','Sozlamalar → Wi-Fi → <b>Edit</b> (yuqori oʻngda) → Known Networks.'),S('Remove open networks; for the rest you can turn off <b>Auto-Join</b> in ⓘ.','Ochiq tarmoqlarni oʻchiring; qolganlarida ⓘ ichida <b>Auto-Join</b> ni oʻchirish mumkin.')],
+   windows:[{cmd:'netsh wlan show profiles'},S('Delete an old profile (put the name in quotes):','Eski profilni oʻchirish (nomini qoʻshtirnoqqa oling):'),{cmd:'netsh wlan delete profile name="NAME"'},S('Or: Settings → Wi-Fi → <b>Manage known networks</b>.','Yoki: Sozlamalar → Wi-Fi → <b>Manage known networks</b>.')],
+   mac:[S('System Settings → Wi-Fi → <b>Advanced…</b> → Known Networks.','System Settings → Wi-Fi → <b>Advanced…</b> → Known Networks.')],
+   linux:[{cmd:'nmcli connection show'}]
+  },
+  fields:[
+   {id:'n',type:'num',req:1,label:S('How many saved networks were on your phone?','Telefoningizda nechta saqlangan tarmoq bor edi?')},
+   {id:'nopen',type:'num',req:1,label:S('…how many of them were open (no password)?','…shundan nechtasi ochiq (parolsiz) edi?')},
+   {id:'ndel',type:'num',req:1,label:S('How many did you delete?','Nechtasini oʻchirdingiz?')}
+  ],
+  fixes:[{id:'fx_auto',l:S('I turned off auto-join for networks I rarely use','Kam ishlatadigan tarmoqlar uchun avto-ulanishni oʻchirdim')}],
+  fb:function(a){ var o=[];
+   if(isNum(a.n)&&isNum(a.nopen)&&+a.nopen>+a.n)o.push(['warn',tl('Open networks cannot be more than all saved networks.','Ochiq tarmoqlar jami saqlanganlardan koʻp boʻlishi mumkin emas.')]);
+   if(isNum(a.n)&&isNum(a.ndel)&&+a.ndel>+a.n)o.push(['warn',tl('You deleted more than you had?','Bor-yoʻgʻidan koʻp oʻchirdingizmi?')]);
+   if(isNum(a.nopen)&&isNum(a.ndel)){ var left=Math.max(0,a.nopen-a.ndel); if(+a.nopen===0)o.push(['ok',tl('No open networks saved — an evil twin has nothing to imitate.','Saqlangan ochiq tarmoq yoʻq — evil twin taqlid qiladigan narsa yoʻq.')]); else if(+a.ndel>=+a.nopen)o.push(['ok',tl('Good — the open networks are gone from the list.','Yaxshi — ochiq tarmoqlar roʻyxatdan olib tashlandi.')]); else o.push(['bad',tl('About '+left+' open network(s) may still be saved. Each one is a name an evil twin can use.','Hali '+left+' ga yaqin ochiq tarmoq saqlangan boʻlishi mumkin. Har biri — evil twin ishlata oladigan nom.')]); }
+   if(isNum(a.n)&&+a.n>=20)o.push(['info',tl(a.n+' saved networks is a long history of places you have been — it is visible to apps and to anyone with your phone.',a.n+' ta saqlangan tarmoq — borgan joylaringizning uzun tarixi; ilovalar va telefoningizni olgan odam uni koʻra oladi.')]);
+   return o; }
+ },
+ {id:'bt',ic:'🔵',
+  title:S('Bluetooth and nearby sharing','Bluetooth va yaqin atrofga ulashish'),
+  goal:S('Make sure strangers cannot see your phone or send files to it.','Begonalar telefoningizni koʻra olmasligi va unga fayl yubora olmasligiga ishonch hosil qiling.'),
+  why:S('<b>Why:</b> bluejacking, bluesnarfing and unwanted AirDrop/Quick Share files need a phone that is visible. A device name like “Aziza’s iPhone” also tells everyone nearby who you are.','<b>Nega:</b> bluejacking, bluesnarfing va keraksiz AirDrop/Quick Share fayllari koʻrinadigan telefonni talab qiladi. “Aziza’s iPhone” kabi nom esa atrofdagilarga kimligingizni aytib turadi.'),
+  steps:{
+   android:[S('Device name: Settings → About phone → <b>Device name</b> (also used for Bluetooth).','Qurilma nomi: Sozlamalar → Telefon haqida → <b>Device name</b> (Bluetooth uchun ham shu).'),S('Paired devices: Settings → <b>Connected devices</b> → Previously connected.','Ulangan qurilmalar: Sozlamalar → <b>Connected devices</b> → Previously connected.'),S('Quick Share: Settings → Google → Devices & sharing → <b>Quick Share</b> → Who can share with you.','Quick Share: Sozlamalar → Google → Devices & sharing → <b>Quick Share</b> → Who can share with you.')],
+   iphone:[S('Device name: Settings → General → About → <b>Name</b>.','Qurilma nomi: Sozlamalar → Umumiy → Haqida → <b>Name</b>.'),S('Paired devices: Settings → <b>Bluetooth</b> → My Devices.','Ulangan qurilmalar: Sozlamalar → <b>Bluetooth</b> → My Devices.'),S('AirDrop: Settings → General → <b>AirDrop</b> → Receiving Off / Contacts Only / Everyone for 10 Minutes.','AirDrop: Sozlamalar → Umumiy → <b>AirDrop</b> → Receiving Off / Contacts Only / Everyone for 10 Minutes.')],
+   windows:[S('Settings → <b>Bluetooth & devices</b> → Devices; Settings → System → <b>Nearby sharing</b>.','Sozlamalar → <b>Bluetooth & devices</b> → Devices; Sozlamalar → System → <b>Nearby sharing</b>.')],
+   mac:[S('System Settings → <b>Bluetooth</b>; System Settings → General → <b>AirDrop & Handoff</b>.','System Settings → <b>Bluetooth</b>; System Settings → General → <b>AirDrop & Handoff</b>.')]
+  },
+  fields:[
+   {id:'name',type:'yn',req:1,label:S('Does your device name contain your real name?','Qurilma nomida haqiqiy ismingiz bormi?')},
+   {id:'paired',type:'num',req:1,label:S('How many paired Bluetooth devices were listed?','Nechta ulangan (paired) Bluetooth qurilma bor edi?')},
+   {id:'unpair',type:'num',req:1,label:S('How many unused ones did you remove?','Ishlatilmaydiganlardan nechtasini oʻchirdingiz?')},
+   {id:'share',type:'sel',req:1,label:S('Who can send you files (AirDrop / Quick Share)?','Sizga kim fayl yubora oladi (AirDrop / Quick Share)?'),opts:[{v:'off',l:S('Nobody / receiving off','Hech kim / qabul oʻchiq')},{v:'cont',l:S('Contacts only / your devices','Faqat kontaktlar / oʻz qurilmalarim')},{v:'all10',l:S('Everyone for 10 minutes','Hamma — 10 daqiqaga')},{v:'all',l:S('Everyone','Hamma')},{v:'unk',l:S('Could not find','Topa olmadim')}]},
+   {id:'vis',type:'sel',req:1,label:S('When is your phone visible to others over Bluetooth?','Telefoningiz Bluetooth orqali boshqalarga qachon koʻrinadi?'),opts:[{v:'pair',l:S('Only while the Bluetooth settings screen is open (pairing)','Faqat Bluetooth sozlamalari ekrani ochiq turganda (juftlash)')},{v:'always',l:S('Always, while Bluetooth is on','Bluetooth yoqiq boʻlsa — doim')},{v:'never',l:S('Never','Hech qachon')}]}
+  ],
+  fixes:[{id:'fx_name',l:S('I renamed my device to something without my name','Qurilma nomini ismimsiz nomga oʻzgartirdim')},{id:'fx_share',l:S('I set file sharing to Contacts only / off','Fayl ulashishni “Faqat kontaktlar”/oʻchiq qildim')}],
+  fb:function(a){ var o=[];
+   if(a.name==='yes'&&!a.fx_name)o.push(['warn',tl('Your name is broadcast to everyone nearby. Rename the device (e.g. “Phone-7K”).','Ismingiz atrofdagilarning hammasiga tarqalyapti. Qurilmani qayta nomlang (masalan “Phone-7K”).')]);
+   if(a.name==='yes'&&a.fx_name||a.name==='no')o.push(['ok',tl('The device name does not reveal who you are.','Qurilma nomi kimligingizni oshkor qilmaydi.')]);
+   if(a.share==='all'&&!a.fx_share)o.push(['bad',tl('“Everyone” lets strangers push files and pictures to you (cyber-flashing, malware). Switch to Contacts only.','“Hamma” — begonalarga sizga fayl va rasm yuborish imkonini beradi (cyber-flashing, zararli fayl). “Faqat kontaktlar” ga oʻtkazing.')]);
+   if(a.share==='all10')o.push(['info',tl('“Everyone for 10 minutes” switches itself off — fine for a quick transfer.','“Hamma — 10 daqiqaga” oʻzi oʻchadi — tezkor uzatish uchun maqbul.')]);
+   if(a.share==='off'||a.share==='cont'||a.fx_share)o.push(['ok',tl('Strangers cannot drop files on your phone.','Begonalar telefoningizga fayl tashlay olmaydi.')]);
+   if(a.vis==='pair')o.push(['ok',tl('Correct — modern phones are discoverable only while the Bluetooth screen is open. Close it after pairing.','Toʻgʻri — zamonaviy telefonlar faqat Bluetooth ekrani ochiq turganda koʻrinadi. Juftlagach, uni yoping.')]);
+   else if(a.vis)o.push(['warn',tl('Check again: on Android and iPhone the phone is discoverable only while the Bluetooth settings screen is open. Already paired devices can still connect.','Qayta tekshiring: Android va iPhone da telefon faqat Bluetooth sozlamalari ekrani ochiqligida koʻrinadi. Oldin juftlangan qurilmalar esa ulanaveradi.')]);
+   if(isNum(a.paired)&&isNum(a.unpair)&&+a.unpair>+a.paired)o.push(['warn',tl('You removed more devices than were listed?','Roʻyxatdagidan koʻp qurilma oʻchirdingizmi?')]);
+   return o; }
+ },
+ {id:'perm',ic:'🧩',
+  title:S('App permissions audit','Ilova ruxsatlari auditi'),
+  goal:S('Find apps that have more access than they need and take it away.','Keragidan ortiq ruxsatga ega ilovalarni topib, ruxsatni olib qoʻying.'),
+  why:S('<b>Why:</b> a flashlight or a game does not need your SMS, contacts or microphone. Smishing apps work exactly like this — they ask for SMS access and read your one-time codes.','<b>Nega:</b> fonar yoki oʻyinga SMS, kontaktlar yoki mikrofon kerak emas. Smishing ilovalari aynan shunday ishlaydi — SMS ruxsatini soʻrab, bir martalik kodlarni oʻqiydi.'),
+  steps:{
+   android:[S('Settings → <b>Security & privacy</b> → Privacy → <b>Permission manager</b> (Samsung: Security and privacy → Permission manager).','Sozlamalar → <b>Security & privacy</b> → Privacy → <b>Permission manager</b> (Samsung: Security and privacy → Permission manager).'),S('Open <b>Location</b>, <b>Microphone</b>, <b>Camera</b>, <b>SMS</b>, <b>Contacts</b> one by one and count the apps under “Allowed all the time” / “Allowed”.','<b>Location</b>, <b>Microphone</b>, <b>Camera</b>, <b>SMS</b>, <b>Contacts</b> ni birma-bir oching va “Allowed all the time” / “Allowed” ostidagi ilovalarni sanang.'),S('<b>Privacy dashboard</b> shows which app used what in the last 24 hours.','<b>Privacy dashboard</b> oxirgi 24 soatda qaysi ilova nimadan foydalanganini koʻrsatadi.')],
+   iphone:[S('Settings → <b>Privacy & Security</b> → Location Services: count apps set to <b>Always</b>.','Sozlamalar → <b>Privacy & Security</b> → Location Services: <b>Always</b> qoʻyilgan ilovalarni sanang.'),S('Then <b>Microphone</b>, <b>Camera</b>, <b>Contacts</b>. (iPhone apps cannot read your SMS.)','Soʻng <b>Microphone</b>, <b>Camera</b>, <b>Contacts</b>. (iPhone da ilovalar SMS ni oʻqiy olmaydi.)'),S('<b>App Privacy Report</b> at the bottom shows what apps actually accessed.','Pastdagi <b>App Privacy Report</b> ilovalar aslida nimaga murojaat qilganini koʻrsatadi.')]
+  },
+  fields:[
+   {id:'loc',type:'num',req:1,label:S('Apps with location “all the time / Always”','Joylashuvga “doim / Always” ruxsati bor ilovalar')},
+   {id:'mic',type:'num',req:1,label:S('Apps with microphone access','Mikrofonga ruxsati bor ilovalar')},
+   {id:'cam',type:'num',req:1,label:S('Apps with camera access','Kameraga ruxsati bor ilovalar')},
+   {id:'sms',type:'num',req:0,label:S('Apps with SMS access (Android only)','SMS ga ruxsati bor ilovalar (faqat Android)'),only:'android'},
+   {id:'sus',type:'text',req:1,label:S('One app whose permission looked suspicious, and which permission','Ruxsati shubhali koʻringan bitta ilova va qaysi ruxsat'),hint:S('For example: “Photo editor — contacts”. If everything was fine, write “none”.','Masalan: “Foto muharrir — kontaktlar”. Hammasi joyida boʻlsa, “yoʻq” deb yozing.')},
+   {id:'rev',type:'num',req:1,label:S('How many permissions did you take away?','Nechta ruxsatni olib qoʻydingiz?')}
+  ],
+  fb:function(a){ var o=[];
+   if(isNum(a.loc)){ if(+a.loc===0)o.push(['ok',tl('No app tracks your location all the time.','Hech bir ilova joylashuvingizni doim kuzatmaydi.')]); else if(+a.loc<=2)o.push(['info',tl('Only maps, taxi or “find my” apps really need location all the time. Switch the others to “While using”.','Joylashuv doim faqat xarita, taksi yoki “qurilmani topish” ilovalariga kerak. Qolganlarini “While using” ga oʻtkazing.')]); else o.push(['warn',tl(a.loc+' apps know where you are all the time. Most of them only need “While using the app”.',a.loc+' ta ilova doim qayerdaligingizni biladi. Aksariyatiga faqat “While using the app” kifoya.')]); }
+   if(isNum(a.sms)&&+a.sms>2)o.push(['warn',tl('Only your SMS app (and maybe a bank app) should read SMS. Others can steal one-time codes.','SMS ni faqat SMS ilovangiz (balki bank ilovasi) oʻqishi kerak. Boshqalari bir martalik kodlarni oʻgʻirlashi mumkin.')]);
+   if(isNum(a.mic)&&+a.mic>5)o.push(['info',tl('Many apps can use the microphone. Keep it for calls, messengers and voice recorders.','Mikrofondan koʻp ilova foydalana oladi. Uni qoʻngʻiroq, messenjer va diktofonga qoldiring.')]);
+   if(a.sus&&a.sus.trim().length>2&&!/^(none|yoʻq|yo'q|yoq|нет)$/i.test(a.sus.trim()))o.push(['ok',tl('Good catch. Ask yourself: does this app need it to do its job? If not — revoke.','Yaxshi topdingiz. Oʻzingizdan soʻrang: ilovaga ishlashi uchun bu kerakmi? Kerak boʻlmasa — olib qoʻying.')]);
+   if(isNum(a.rev)&&+a.rev>0)o.push(['ok',tl(a.rev+' permission(s) removed — your attack surface is smaller.',a.rev+' ta ruxsat olib qoʻyildi — hujum yuzangiz kichraydi.')]);
+   return o; }
+ },
+ {id:'dev',ic:'📱',
+  title:S('Lock, updates and “find my device”','Qulf, yangilanishlar va “qurilmani topish”'),
+  goal:S('Check the basics that protect your data if the phone is lost or stolen.','Telefon yoʻqolsa yoki oʻgʻirlansa, maʼlumotni himoya qiladigan asosiy sozlamalarni tekshiring.'),
+  why:S('<b>Why:</b> the screen lock is also the key to the phone’s encryption. Missing security updates leave known holes open. “Find my device” is the personal version of the MDM remote lock and wipe.','<b>Nega:</b> ekran qulfi — telefon shifrlashining kaliti ham. Oʻrnatilmagan xavfsizlik yangilanishlari maʼlum teshiklarni ochiq qoldiradi. “Qurilmani topish” — MDM dagi masofadan qulflash va tozalashning shaxsiy varianti.'),
+  steps:{
+   android:[S('Lock: Settings → Security → <b>Screen lock</b>; auto-lock time: Display → <b>Screen timeout</b>.','Qulf: Sozlamalar → Security → <b>Screen lock</b>; avtomatik qulf vaqti: Display → <b>Screen timeout</b>.'),S('Updates: Settings → About phone → Android version → <b>Android security update</b> (date). Then Settings → System → <b>Software update</b>.','Yangilanish: Sozlamalar → Telefon haqida → Android version → <b>Android security update</b> (sana). Soʻng Sozlamalar → System → <b>Software update</b>.'),S('Unknown apps: Settings → Apps → Special app access → <b>Install unknown apps</b>.','Nomaʼlum ilovalar: Sozlamalar → Apps → Special app access → <b>Install unknown apps</b>.'),S('Find My Device: Settings → Google → <b>Find My Device</b>.','Find My Device: Sozlamalar → Google → <b>Find My Device</b>.')],
+   iphone:[S('Lock: Settings → <b>Face ID / Touch ID & Passcode</b>; Display & Brightness → <b>Auto-Lock</b>.','Qulf: Sozlamalar → <b>Face ID / Touch ID & Passcode</b>; Display & Brightness → <b>Auto-Lock</b>.'),S('Updates: Settings → General → <b>Software Update</b>; version in General → About.','Yangilanish: Sozlamalar → Umumiy → <b>Software Update</b>; versiya: Umumiy → Haqida.'),S('Find My: Settings → [your name] → <b>Find My</b> → Find My iPhone.','Find My: Sozlamalar → [ismingiz] → <b>Find My</b> → Find My iPhone.')]
+  },
+  fields:[
+   {id:'lock',type:'sel',req:1,label:S('Screen lock type','Ekran qulfi turi'),opts:[{v:'none',l:S('None / swipe','Yoʻq / surish')},{v:'pattern',l:S('Pattern','Grafik kalit')},{v:'pin4',l:S('4-digit PIN','4 xonali PIN')},{v:'pin6',l:S('PIN of 6+ digits','6+ xonali PIN')},{v:'pass',l:S('Password','Parol')}]},
+   {id:'bio',type:'yn',req:1,label:S('Is fingerprint or Face ID also on?','Barmoq izi yoki Face ID ham yoqiqmi?')},
+   {id:'auto',type:'sel',req:1,label:S('Auto-lock / screen timeout','Avtomatik qulflanish vaqti'),opts:[{v:'30',l:S('30 seconds or less','30 soniya yoki kamroq')},{v:'60',l:S('1 minute','1 daqiqa')},{v:'120',l:S('2–5 minutes','2–5 daqiqa')},{v:'600',l:S('10 minutes or more / never','10 daqiqa va undan koʻp / hech qachon')}]},
+   {id:'patch',type:'sel',req:1,label:S('How old is the latest security update on your phone?','Telefoningizdagi oxirgi xavfsizlik yangilanishi qanchalik eski?'),opts:[{v:'m1',l:S('Less than 1 month','1 oydan kam')},{v:'m3',l:S('1–3 months','1–3 oy')},{v:'m6',l:S('3–12 months','3–12 oy')},{v:'old',l:S('Over a year / no more updates','Bir yildan koʻp / yangilanish kelmaydi')},{v:'unk',l:S('Could not find','Topa olmadim')}]},
+   {id:'pend',type:'yn',req:1,label:S('Was an update waiting to be installed?','Oʻrnatilishini kutayotgan yangilanish bormidi?')},
+   {id:'unk',type:'num',req:0,label:S('Apps allowed to “install unknown apps” (Android)','“Nomaʼlum ilovalarni oʻrnatish” ruxsati bor ilovalar (Android)'),only:'android'},
+   {id:'find',type:'yn',req:1,label:S('Is Find My Device / Find My iPhone on?','Find My Device / Find My iPhone yoqiqmi?')}
+  ],
+  fixes:[{id:'fx_lock',l:S('I changed the lock to a 6+ digit PIN or password','Qulfni 6+ xonali PIN yoki parolga almashtirdim')},{id:'fx_auto',l:S('I shortened the auto-lock time','Avtomatik qulflanish vaqtini qisqartirdim')},{id:'fx_upd',l:S('I started the pending update','Kutilayotgan yangilanishni boshladim')},{id:'fx_find',l:S('I turned on Find My Device','“Qurilmani topish” ni yoqdim')}],
+  fb:function(a){ var o=[];
+   if(a.lock==='none'&&!a.fx_lock)o.push(['bad',tl('No lock means no protection for your data: whoever picks the phone up has everything. Set a 6+ digit PIN now.','Qulf yoʻq — maʼlumotingiz himoyasiz: telefonni olgan odamga hammasi ochiq. Hozir 6+ xonali PIN qoʻying.')]);
+   else if((a.lock==='pattern'||a.lock==='pin4')&&!a.fx_lock)o.push(['warn',tl('Patterns can be read from smudges on the screen and 4-digit PINs are guessed easily. A 6+ digit PIN is much stronger.','Grafik kalitni ekrandagi izlardan oʻqish mumkin, 4 xonali PIN oson topiladi. 6+ xonali PIN ancha kuchli.')]);
+   else if(a.lock)o.push(['ok',tl('Strong screen lock — it also protects the encryption key of your data.','Kuchli ekran qulfi — u maʼlumotlaringiz shifrlash kalitini ham himoya qiladi.')]);
+   if(a.auto==='600'&&!a.fx_auto)o.push(['warn',tl('A phone that stays unlocked for 10 minutes is easy to grab. 30 seconds – 1 minute is recommended.','10 daqiqa ochiq turadigan telefonni olish oson. 30 soniya – 1 daqiqa tavsiya etiladi.')]);
+   if(a.patch==='old')o.push(['bad',tl('No updates for over a year: every new vulnerability stays open on this phone. Avoid banking on it and plan to replace it.','Bir yildan beri yangilanish yoʻq: har bir yangi zaiflik bu telefonda ochiq qoladi. Unda bank ilovalaridan ehtiyot boʻling va almashtirishni rejalang.')]);
+   else if(a.patch==='m6')o.push(['warn',tl('Your security patch is several months old. Check for an update.','Xavfsizlik yamogʻingiz bir necha oylik. Yangilanishni tekshiring.')]);
+   else if(a.patch==='m1'||a.patch==='m3')o.push(['ok',tl('Recent security patch — good.','Xavfsizlik yamogʻi yangi — yaxshi.')]);
+   if(a.pend==='yes'&&!a.fx_upd)o.push(['warn',tl('An update is waiting. Install it (on Wi-Fi and with the battery charged).','Yangilanish kutib turibdi. Uni oʻrnating (Wi-Fi da va batareya quvvatlangan holda).')]);
+   if(isNum(a.unk)&&+a.unk>0)o.push(['warn',tl(a.unk+' app(s) can install other apps from outside the store — a common way malware arrives. Turn this off unless you really need it.',a.unk+' ta ilova doʻkondan tashqaridan boshqa ilova oʻrnata oladi — zararli dasturlar koʻpincha shunday keladi. Juda kerak boʻlmasa, oʻchiring.')]);
+   if(a.find==='no'&&!a.fx_find)o.push(['bad',tl('If the phone is lost you will not be able to locate, lock or erase it. Turn Find My Device on.','Telefon yoʻqolsa, uni topa, qulflay yoki tozalay olmaysiz. “Qurilmani topish” ni yoqing.')]);
+   if(a.find==='yes'||a.fx_find)o.push(['ok',tl('You can locate, lock and erase the phone remotely — like an MDM remote wipe.','Telefonni masofadan topish, qulflash va tozalash mumkin — MDM dagi remote wipe kabi.')]);
+   return o; }
+ },
+ {id:'acc',ic:'🪪',
+  title:S('SIM, accounts and smishing','SIM, hisoblar va smishing'),
+  goal:S('Protect your phone number and accounts from SIM swapping and fake SMS.','Telefon raqamingiz va hisoblaringizni SIM swapping va soxta SMS lardan himoya qiling.'),
+  why:S('<b>Why:</b> if someone moves your number to their SIM, every SMS code goes to them. An authenticator app or a security key does not depend on the SIM.','<b>Nega:</b> kimdir raqamingizni oʻz SIM kartasiga oʻtkazsa, barcha SMS kodlar unga boradi. Autentifikator ilova yoki xavfsizlik kaliti SIM ga bogʻliq emas.'),
+  steps:{
+   android:[S('SIM PIN: Settings → Security → More security settings → <b>SIM card lock</b> (the path differs by brand — search “SIM lock” in Settings).','SIM PIN: Sozlamalar → Security → More security settings → <b>SIM card lock</b> (brendga qarab farq qiladi — Sozlamalarda “SIM lock” deb qidiring).'),S('Google account: Settings → Google → Manage your Google Account → Security → <b>2-Step Verification</b>.','Google hisobi: Sozlamalar → Google → Manage your Google Account → Security → <b>2-Step Verification</b>.')],
+   iphone:[S('SIM PIN: Settings → <b>Mobile Service / Cellular</b> → SIM PIN.','SIM PIN: Sozlamalar → <b>Mobile Service / Cellular</b> → SIM PIN.'),S('Apple Account: Settings → [your name] → <b>Sign-In & Security</b> → Two-Factor Authentication.','Apple hisobi: Sozlamalar → [ismingiz] → <b>Sign-In & Security</b> → Two-Factor Authentication.')]
+  },
+  fields:[
+   {id:'simpin',type:'yn',req:1,label:S('Is the SIM PIN turned on?','SIM PIN yoqilganmi?'),hint:S('Do not turn it on if you do not know your PIN and PUK: three wrong PINs block the SIM.','PIN va PUK kodingizni bilmasangiz yoqmang: PIN 3 marta notoʻgʻri kiritilsa, SIM bloklanadi.')},
+   {id:'tfa',type:'yn',req:1,label:S('Is two-step verification on for your main account (Google / Apple)?','Asosiy hisobingizda (Google / Apple) ikki bosqichli tekshiruv yoqiqmi?')},
+   {id:'smsacc',type:'num',req:1,label:S('How many of your important accounts send login codes by SMS?','Muhim hisoblaringizdan nechtasi kirish kodini SMS orqali yuboradi?')},
+   {id:'auth',type:'yn',req:1,label:S('Do you use an authenticator app or a security key for any account?','Biror hisobda autentifikator ilova yoki xavfsizlik kalitidan foydalanasizmi?')},
+   {id:'smish',type:'multi',req:1,label:S('Find a spam/smishing SMS you have received. Which signs did it have?','Oʻzingizga kelgan spam/smishing SMS ni toping. Unda qaysi belgilar bor edi?'),hint:S('Do not paste the message — just tick the signs.','Xabarni bu yerga qoʻymang — faqat belgilarni tanlang.'),
+     opts:[{v:'urg',l:S('Urgency (“today”, “blocked”)','Shoshiltirish (“bugun”, “bloklandi”)')},{v:'link',l:S('A short or strange link','Qisqa yoki gʻalati havola')},{v:'prize',l:S('Prize / money / parcel','Yutuq / pul / posilka')},{v:'code',l:S('Asks for a code or card details','Kod yoki karta maʼlumotini soʻraydi')},{v:'app',l:S('Asks to install an app','Ilova oʻrnatishni soʻraydi')},{v:'sender',l:S('Unknown or odd sender','Nomaʼlum yoki gʻalati joʻnatuvchi')},{v:'none',l:S('I have no such SMS','Bunday SMS im yoʻq')}]}
+  ],
+  fixes:[{id:'fx_2fa',l:S('I turned on two-step verification','Ikki bosqichli tekshiruvni yoqdim')},{id:'fx_simpin',l:S('I turned on the SIM PIN (I know my PUK)','SIM PIN ni yoqdim (PUK kodimni bilaman)')}],
+  fb:function(a){ var o=[];
+   if(a.simpin==='yes'||a.fx_simpin)o.push(['ok',tl('A stolen SIM cannot be used in another phone without the PIN.','Oʻgʻirlangan SIM ni PIN siz boshqa telefonda ishlatib boʻlmaydi.')]);
+   else if(a.simpin==='no')o.push(['info',tl('Without a SIM PIN a thief can put your SIM into another phone and receive your codes. Turn it on only if you know your PIN and PUK.','SIM PIN boʻlmasa, oʻgʻri SIM ni boshqa telefonga qoʻyib kodlaringizni olishi mumkin. Faqat PIN va PUK ni bilsangiz yoqing.')]);
+   if(a.tfa==='no'&&!a.fx_2fa)o.push(['bad',tl('Your main account is protected by a password only. It is the key to your e-mail, photos and backups — turn on two-step verification.','Asosiy hisobingiz faqat parol bilan himoyalangan. U pochta, rasmlar va zaxira nusxalaringiz kaliti — ikki bosqichli tekshiruvni yoqing.')]);
+   if(a.tfa==='yes'||a.fx_2fa)o.push(['ok',tl('Two-step verification is on.','Ikki bosqichli tekshiruv yoqiq.')]);
+   if(isNum(a.smsacc)&&+a.smsacc>0&&a.auth!=='yes')o.push(['warn',tl(a.smsacc+' account(s) depend on SMS codes, which a SIM swap steals. Move the most important one to an authenticator app.',a.smsacc+' ta hisob SMS kodga bogʻliq — SIM swap ularni oʻgʻirlaydi. Eng muhimini autentifikator ilovaga oʻtkazing.')]);
+   if(a.auth==='yes')o.push(['ok',tl('Authenticator apps and security keys keep working even if your number is stolen.','Raqamingiz oʻgʻirlansa ham, autentifikator ilova va xavfsizlik kaliti ishlashda davom etadi.')]);
+   var sm=a.smish||[]; if(sm.length&&sm.indexOf('none')<0)o.push(['ok',tl('You spotted '+sm.length+' warning sign(s). Never tap the link — open the real app or website yourself instead.','Siz '+sm.length+' ta ogohlantiruvchi belgini topdingiz. Havolani hech qachon bosmang — haqiqiy ilova yoki saytni oʻzingiz oching.')]);
+   if(sm.indexOf('none')>=0&&sm.length>1)o.push(['warn',tl('You ticked “no such SMS” and some signs at the same time.','Siz “bunday SMS yoʻq” va belgilarni bir vaqtda tanladingiz.')]);
+   return o; }
+ }
+];
+
+
+/* ================= BRIEFING ================= */
+var CHSVG='<svg class="chsvg" viewBox="0 0 560 150" role="img" aria-label="2.4 GHz channels"><g font-family="JetBrains Mono,monospace" font-size="11" fill="currentColor">'+
+  (function(){ var g='',i,x; for(i=1;i<=13;i++){ x=80+(i-1)*36; g+='<line x1="'+x+'" y1="118" x2="'+x+'" y2="123" stroke="currentColor" opacity=".45"/><text x="'+x+'" y="138" text-anchor="middle" opacity=".7">'+i+'</text>'; }
+    [[1,'#6f7b45'],[6,'#6f7b45'],[11,'#6f7b45']].forEach(function(c){ x=80+(c[0]-1)*36; g+='<path d="M'+(x-72)+' 118 Q'+x+' 6 '+(x+72)+' 118" fill="'+c[1]+'" fill-opacity=".22" stroke="'+c[1]+'" stroke-width="2.4"/>'; });
+    x=80+(3-1)*36; g+='<path d="M'+(x-72)+' 118 Q'+x+' 26 '+(x+72)+' 118" fill="none" stroke="#c0573b" stroke-width="2" stroke-dasharray="5 5"/><text x="'+x+'" y="54" text-anchor="middle" fill="#c0573b" font-weight="700">3?</text>';
+    return g+'<line x1="0" y1="118" x2="560" y2="118" stroke="currentColor" opacity=".35"/>'; })()+'</g></svg>';
+var BRIEF=[
+ {labs:[1,2],title:S('Wi-Fi bands, channels and signal','Wi-Fi diapazonlari, kanallar va signal'),
+  body:S('<p><b>2.4 GHz</b> reaches further and passes walls better, but its 13 channels are only 5 MHz apart while each network is about 20 MHz wide — neighbouring channels overlap. Only <b>1, 6 and 11</b> do not touch each other. A network on channel 3 (red) interferes with both 1 and 6.</p>'+CHSVG+
+         '<p><b>5 GHz</b> has many more non-overlapping channels and higher speed, but a shorter range. <b>6 GHz</b> (Wi-Fi 6E/7) is the newest band and allows only WPA3.</p>'+
+         '<table class="btab"><tr><th>dBm</th><th>Signal</th></tr><tr><td>−30 … −50</td><td>excellent</td></tr><tr><td>−51 … −67</td><td>good — enough for video calls</td></tr><tr><td>−68 … −75</td><td>weak, slow</td></tr><tr><td>−80 and below</td><td>almost no connection</td></tr></table>'+
+         '<div class="remember"><b>Remember:</b> dBm is negative — the closer to zero, the stronger. On 2.4 GHz always pick 1, 6 or 11, the least crowded of them.</div>',
+        '<p><b>2.4 GHz</b> uzoqroqqa yetadi va devordan yaxshi oʻtadi, lekin uning 13 ta kanali bir-biridan atigi 5 MHz uzoqda, har bir tarmoq esa taxminan 20 MHz kenglikda — qoʻshni kanallar ustma-ust tushadi. Faqat <b>1, 6 va 11</b>-kanallar bir-biriga tegmaydi. 3-kanaldagi tarmoq (qizil) 1 ga ham, 6 ga ham xalaqit beradi.</p>'+CHSVG+
+         '<p><b>5 GHz</b> da qoplanmaydigan kanallar ancha koʻp, tezlik yuqori, lekin masofa qisqa. <b>6 GHz</b> (Wi-Fi 6E/7) — eng yangi diapazon, unda faqat WPA3 ishlaydi.</p>'+
+         '<table class="btab"><tr><th>dBm</th><th>Signal</th></tr><tr><td>−30 … −50</td><td>aʼlo</td></tr><tr><td>−51 … −67</td><td>yaxshi — video qoʻngʻiroqqa yetadi</td></tr><tr><td>−68 … −75</td><td>kuchsiz, sekin</td></tr><tr><td>−80 va past</td><td>deyarli aloqa yoʻq</td></tr></table>'+
+         '<div class="remember"><b>Eslab qoling:</b> dBm manfiy boʻladi — nolga qanchalik yaqin boʻlsa, shunchalik kuchli. 2.4 GHz da doim 1, 6 yoki 11 dan eng boʻshini tanlang.</div>')},
+ {labs:[1,2],title:S('How Wi-Fi is encrypted','Wi-Fi qanday shifrlanadi'),
+  body:S('<table class="btab"><tr><th>Type</th><th>How it works</th><th>Verdict</th></tr>'+
+         '<tr><td>Open</td><td>No encryption. Everything that is not HTTPS is readable by anyone nearby.</td><td><span class="lvl bad">dangerous</span></td></tr>'+
+         '<tr><td>WEP</td><td>RC4 with a short 24-bit IV that repeats — the key is recovered in minutes.</td><td><span class="lvl bad">broken</span></td></tr>'+
+         '<tr><td>WPA / TKIP</td><td>A temporary patch for WEP hardware. Outdated.</td><td><span class="lvl bad">outdated</span></td></tr>'+
+         '<tr><td>WPA2-Personal</td><td>AES-CCMP, one shared password. A captured 4-way handshake can be attacked <b>offline</b> with a dictionary — short passwords fall fast.</td><td><span class="lvl warn">OK with a long password</span></td></tr>'+
+         '<tr><td>WPA3-Personal</td><td>SAE handshake: no offline guessing; Protected Management Frames stop fake deauth frames.</td><td><span class="lvl ok">best for home</span></td></tr>'+
+         '<tr><td>Enterprise (802.1X)</td><td>Each user logs in with their own account or certificate, checked by a RADIUS server; every user gets a unique key.</td><td><span class="lvl ok">best for companies</span></td></tr></table>'+
+         '<div class="remember"><b>Remember:</b> a password on public Wi-Fi does not protect you from other guests who know it too — use a VPN.</div>',
+        '<table class="btab"><tr><th>Turi</th><th>Qanday ishlaydi</th><th>Xulosa</th></tr>'+
+         '<tr><td>Ochiq</td><td>Shifrlash yoʻq. HTTPS boʻlmagan hamma narsani yaqindagi istalgan odam oʻqiy oladi.</td><td><span class="lvl bad">xavfli</span></td></tr>'+
+         '<tr><td>WEP</td><td>Qisqa, takrorlanadigan 24 bitli IV li RC4 — kalit bir necha daqiqada tiklanadi.</td><td><span class="lvl bad">buzilgan</span></td></tr>'+
+         '<tr><td>WPA / TKIP</td><td>WEP uskunalari uchun vaqtinchalik yamoq. Eskirgan.</td><td><span class="lvl bad">eskirgan</span></td></tr>'+
+         '<tr><td>WPA2-Personal</td><td>AES-CCMP, bitta umumiy parol. Ushlangan 4-way handshake ga <b>offline</b> lugʻat hujumi qilish mumkin — qisqa parollar tez buziladi.</td><td><span class="lvl warn">uzun parol bilan maqbul</span></td></tr>'+
+         '<tr><td>WPA3-Personal</td><td>SAE handshake: offline taxmin qilib boʻlmaydi; himoyalangan boshqaruv freymlari (PMF) soxta deauth ni toʻxtatadi.</td><td><span class="lvl ok">uy uchun eng yaxshisi</span></td></tr>'+
+         '<tr><td>Enterprise (802.1X)</td><td>Har bir foydalanuvchi oʻz hisobi yoki sertifikati bilan kiradi, RADIUS server tekshiradi; har kimga alohida kalit beriladi.</td><td><span class="lvl ok">kompaniyalar uchun eng yaxshisi</span></td></tr></table>'+
+         '<div class="remember"><b>Eslab qoling:</b> ommaviy Wi-Fi dagi parol uni biladigan boshqa mehmonlardan himoya qilmaydi — VPN ishlating.</div>')},
+ {labs:[3,4],title:S('Tracking and fake networks','Kuzatuv va soxta tarmoqlar'),
+  body:S('<p>A phone with Wi-Fi on keeps asking “are my networks here?” — these are <b>probe requests</b>, and each one carries the phone’s <b>MAC address</b>. If the MAC never changes, shops and attackers can follow the same phone from place to place. A <b>random (private) MAC</b> gives every network a different address. Such addresses are “locally administered”: their second character is <b>2, 6, A or E</b>.</p>'+
+         '<p>Your phone also keeps a list of <b>saved networks</b> and joins any of them automatically. An attacker only has to broadcast a familiar name such as “Free_WiFi” or a café name — this is an <b>evil twin</b>. With a <b>deauth</b> attack they knock you off the real network so that you reconnect to theirs.</p>'+
+         '<div class="remember"><b>Remember:</b> keep random MAC on, delete saved open networks, and never log in to anything over an open network without a VPN.</div>',
+        '<p>Wi-Fi yoqiq telefon doim “mening tarmoqlarim shu yerdami?” deb soʻrab turadi — bular <b>probe request</b>lar, har birida telefonning <b>MAC manzili</b> bor. MAC hech qachon oʻzgarmasa, doʻkonlar va hujumchilar bitta telefonni joydan joyga kuzatib borishi mumkin. <b>Tasodifiy (shaxsiy) MAC</b> har bir tarmoqqa boshqa manzil beradi. Bunday manzillar “mahalliy boshqariladigan” boʻladi: ikkinchi belgisi <b>2, 6, A yoki E</b>.</p>'+
+         '<p>Telefon <b>saqlangan tarmoqlar</b> roʻyxatini ham saqlaydi va ularning istalganiga avtomatik ulanadi. Hujumchiga “Free_WiFi” yoki kafe nomi kabi tanish nomni tarqatish kifoya — bu <b>evil twin</b>. <b>Deauth</b> hujumi bilan esa sizni haqiqiy tarmoqdan uzib, oʻzinikiga qayta ulanishga majbur qiladi.</p>'+
+         '<div class="remember"><b>Eslab qoling:</b> tasodifiy MAC ni yoqiq tuting, saqlangan ochiq tarmoqlarni oʻchiring va ochiq tarmoqda VPN siz hech qayerga kirmang.</div>')},
+ {labs:[5],title:S('Bluetooth, NFC and nearby sharing','Bluetooth, NFC va yaqin atrofga ulashish'),
+  body:S('<table class="btab"><tr><th>Attack</th><th>What happens</th></tr><tr><td>Bluejacking</td><td>Unsolicited messages pushed to nearby phones — annoying, often a lure.</td></tr><tr><td>Bluesnarfing</td><td>Stealing data (contacts, files) over Bluetooth from a vulnerable device.</td></tr><tr><td>Bluebugging</td><td>Taking control of the phone: calls, messages, listening.</td></tr><tr><td>Cyber-flashing</td><td>Strangers dropping pictures or files through AirDrop / Quick Share set to “Everyone”.</td></tr></table>'+
+         '<p>Modern phones are visible (<b>discoverable</b>) only while the Bluetooth settings screen is open. The <b>device name</b> is broadcast to everyone nearby — “Aziza’s iPhone” tells strangers who you are. <b>NFC</b> works only at a few centimetres, but a fake payment tag or sticker can still trick you.</p>'+
+         '<div class="remember"><b>Remember:</b> pair only in private, remove old paired devices, use a neutral device name and keep sharing on “Contacts only”.</div>',
+        '<table class="btab"><tr><th>Hujum</th><th>Nima sodir boʻladi</th></tr><tr><td>Bluejacking</td><td>Yaqindagi telefonlarga soʻralmagan xabarlar yuboriladi — bezovta qiladi, koʻpincha tuzoq.</td></tr><tr><td>Bluesnarfing</td><td>Zaif qurilmadan Bluetooth orqali maʼlumot (kontaktlar, fayllar) oʻgʻirlanadi.</td></tr><tr><td>Bluebugging</td><td>Telefon boshqaruvi egallanadi: qoʻngʻiroq, xabar, tinglash.</td></tr><tr><td>Cyber-flashing</td><td>“Hamma” rejimidagi AirDrop / Quick Share orqali begonalar rasm yoki fayl tashlaydi.</td></tr></table>'+
+         '<p>Zamonaviy telefonlar faqat Bluetooth sozlamalari ekrani ochiq turganda <b>koʻrinadi (discoverable)</b>. <b>Qurilma nomi</b> atrofdagilarning hammasiga tarqaladi — “Aziza’s iPhone” begonalarga kimligingizni aytadi. <b>NFC</b> faqat bir necha santimetrda ishlaydi, lekin soxta toʻlov yorligʻi yoki stiker baribir aldashi mumkin.</p>'+
+         '<div class="remember"><b>Eslab qoling:</b> faqat xavfsiz joyda juftlang, eski qurilmalarni oʻchiring, neytral nom qoʻying va ulashishni “Faqat kontaktlar”da saqlang.</div>')},
+ {labs:[6,7],title:S('Protecting the phone itself','Telefonning oʻzini himoya qilish'),
+  body:S('<ul><li><b>Screen lock = encryption key.</b> The phone’s storage is encrypted, and the lock code protects that key. A 6+ digit PIN or password is far stronger than a pattern (smudges on the screen) or a 4-digit PIN.</li>'+
+         '<li><b>Auto-lock</b> in 30 seconds – 1 minute: an unlocked phone on a desk is the easiest attack there is.</li>'+
+         '<li><b>Security updates (patches)</b> close known holes. A phone that no longer gets updates stays vulnerable forever.</li>'+
+         '<li><b>Least privilege for apps:</b> a flashlight does not need contacts, a game does not need SMS. Location “all the time” is for maps and “find my” apps only.</li>'+
+         '<li><b>Sideloading</b> (installing apps from outside the store) skips store review — a common way malware arrives.</li>'+
+         '<li><b>MDM</b> lets a company enforce the lock, push updates, block sideloading and <b>remotely lock or wipe</b> a lost phone. In BYOD only the work container is wiped (<b>selective wipe</b>). For your own phone the same idea is <b>Find My Device / Find My iPhone</b>.</li></ul>',
+        '<ul><li><b>Ekran qulfi = shifrlash kaliti.</b> Telefon xotirasi shifrlangan, qulf kodi esa shu kalitni himoya qiladi. 6+ xonali PIN yoki parol grafik kalit (ekrandagi izlar) yoki 4 xonali PIN dan ancha kuchli.</li>'+
+         '<li><b>Avtomatik qulf</b> — 30 soniya – 1 daqiqa: stol ustida ochiq qolgan telefon — eng oson hujum.</li>'+
+         '<li><b>Xavfsizlik yangilanishlari (patch)</b> maʼlum teshiklarni yopadi. Yangilanish kelmaydigan telefon doimiy zaif boʻlib qoladi.</li>'+
+         '<li><b>Ilovalarga eng kam huquq:</b> fonarga kontaktlar, oʻyinga SMS kerak emas. Joylashuv “doim” faqat xarita va “qurilmani topish” ilovalari uchun.</li>'+
+         '<li><b>Sideloading</b> (doʻkondan tashqaridan ilova oʻrnatish) doʻkon tekshiruvini chetlab oʻtadi — zararli dasturlar koʻpincha shunday keladi.</li>'+
+         '<li><b>MDM</b> kompaniyaga qulfni majburlash, yangilanish yuborish, sideloadingni bloklash va yoʻqolgan telefonni <b>masofadan qulflash yoki tozalash</b> imkonini beradi. BYOD da faqat ish konteyneri tozalanadi (<b>selective wipe</b>). Shaxsiy telefon uchun xuddi shu gʻoya — <b>Find My Device / Find My iPhone</b>.</li></ul>')},
+ {labs:[8],title:S('Your number, accounts and smishing','Raqamingiz, hisoblar va smishing'),
+  body:S('<p><b>Smishing</b> is phishing by SMS: “your parcel is held”, “your card is blocked — follow the link”, “you won a prize”. Typical signs: urgency, a short or strange link, a request for a code or card details, a request to install an app.</p>'+
+         '<p><b>SIM swapping:</b> the attacker convinces the operator to move your number to their SIM — and then receives all your SMS codes. A <b>SIM PIN</b> stops a stolen SIM card from working in another phone (but three wrong PINs block the SIM — you need the PUK).</p>'+
+         '<table class="btab"><tr><th>Second factor</th><th>Strength</th></tr><tr><td>SMS code</td><td><span class="lvl warn">weak</span> — stolen by SIM swap and smishing</td></tr><tr><td>Authenticator app</td><td><span class="lvl ok">good</span> — does not depend on the SIM</td></tr><tr><td>Security key (FIDO2) / passkey</td><td><span class="lvl ok">best</span> — resists phishing too</td></tr></table>'+
+         '<div class="remember"><b>Remember:</b> never tap a link in a suspicious SMS — open the real app or website yourself. Protect your main account (Google / Apple) with two-step verification.</div>',
+        '<p><b>Smishing</b> — SMS orqali fishing: “posilkangiz ushlab qolindi”, “kartangiz bloklandi — havolaga oʻting”, “sovrin yutdingiz”. Odatiy belgilar: shoshiltirish, qisqa yoki gʻalati havola, kod yoki karta maʼlumotini soʻrash, ilova oʻrnatishni soʻrash.</p>'+
+         '<p><b>SIM swapping:</b> hujumchi operatorni aldab, raqamingizni oʻz SIM kartasiga oʻtkazadi — shundan keyin barcha SMS kodlaringiz unga boradi. <b>SIM PIN</b> oʻgʻirlangan SIM kartaning boshqa telefonda ishlashiga yoʻl qoʻymaydi (lekin PIN 3 marta notoʻgʻri kiritilsa SIM bloklanadi — PUK kerak boʻladi).</p>'+
+         '<table class="btab"><tr><th>Ikkinchi omil</th><th>Kuchi</th></tr><tr><td>SMS kod</td><td><span class="lvl warn">zaif</span> — SIM swap va smishing bilan oʻgʻirlanadi</td></tr><tr><td>Autentifikator ilova</td><td><span class="lvl ok">yaxshi</span> — SIM ga bogʻliq emas</td></tr><tr><td>Xavfsizlik kaliti (FIDO2) / passkey</td><td><span class="lvl ok">eng yaxshi</span> — fishingga ham chidamli</td></tr></table>'+
+         '<div class="remember"><b>Eslab qoling:</b> shubhali SMS dagi havolani hech qachon bosmang — haqiqiy ilova yoki saytni oʻzingiz oching. Asosiy hisobingizni (Google / Apple) ikki bosqichli tekshiruv bilan himoya qiling.</div>')}
+];
+function renderBrief(){
+  var host=document.getElementById('brief'); if(!host)return;
+  var h='<div class="brief-top"'+(st.briefDone?' onclick="toggleBrief()"':'')+'><div><h2>📘 '+tl('Briefing','Brifing')+'</h2><div class="sub">'+(st.briefDone&&briefMini?tl('Tap to open the theory again.','Nazariyani qayta ochish uchun bosing.'):tl('Six short topics — about 10 minutes. Everything the labs ask about is explained here.','Oltita qisqa mavzu — taxminan 10 daqiqa. Lablarda soʻraladigan hamma narsa shu yerda tushuntirilgan.'))+'</div></div><span class="tag">'+(st.briefDone?(briefMini?tl('Open','Ochish')+' ▾':tl('Collapse','Yigʻish')+' ▴'):'6 '+tl('topics','mavzu'))+'</span></div>';
+  BRIEF.forEach(function(b,i){ h+='<div class="bcard"><div class="bcard-h"><span class="bcard-n">'+String(i+1).padStart(2,'0')+'</span><h3>'+L(b.title)+'</h3><div class="labs">'+b.labs.map(function(n){ return '<span>'+tl('Lab ','')+n+(LANG==='uz'?'-lab':'')+'</span>'; }).join('')+'</div></div>'+L(b.body)+'</div>'; });
+  h+='<div class="brief-end"><div><b>'+(st.briefDone?tl('Back to the labs','Lablarga qaytish'):tl('Read everything?','Hammasini oʻqidingizmi?'))+'</b><span>'+tl('You can open the briefing again at any time from the “Briefing” button at the top.','Brifingni istalgan vaqtda yuqoridagi “Brifing” tugmasidan qayta ochishingiz mumkin.')+'</span></div><button class="btn btn-p" onclick="briefDone()">'+(st.briefDone?tl('Continue the labs','Lablarni davom ettirish'):tl('I have read it — start the labs','Oʻqidim — labni boshlash'))+' →</button></div>';
+  host.innerHTML=h; host.classList.toggle('mini',!!(st.briefDone&&briefMini));
+  showLabs();
+}
+var briefMini=true;
+function showLabs(){ var on=!!st.briefDone; ['prog','labs','result'].forEach(function(id){ var e=document.getElementById(id); if(e)e.style.display=on?'':'none'; }); var bb=document.getElementById('brief-btn'); if(bb)bb.style.display=on?'':'none'; }
+window.briefDone=function(){ var first=!st.briefDone; st.briefDone=true; briefMini=true; save(); renderBrief(); if(first)st.open='scan'; renderLabs(); scrollTo2(first?'lab-scan':'prog'); };
+window.toggleBrief=function(){ briefMini=!briefMini; renderBrief(); };
+window.openBrief=function(){ briefMini=false; renderBrief(); scrollTo2('brief'); };
+
+/* ================= state ================= */
+var st={group:'',student:'',phone:'',pc:'',ans:{},submitted:null,open:'scan',briefDone:false};
+function isNum(v){ return v!==undefined&&v!==null&&v!==''&&!isNaN(+v); }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(st)); }catch(e){} }
+function load(){ try{ var s=JSON.parse(localStorage.getItem(STORE)||'null'); if(s&&s.student)st=Object.assign(st,s); }catch(e){} }
+function A(lab){ if(!st.ans[lab])st.ans[lab]={}; return st.ans[lab]; }
+function fieldsFor(lab){ return lab.fields.filter(function(f){ return !f.only||f.only===st.phone; }); }
+function filled(f,v){ if(f.type==='multi')return !!(v&&v.length); if(f.type==='num')return isNum(v); return v!==undefined&&v!==null&&String(v).trim()!==''; }
+function labStatus(lab){ var a=A(lab.id), req=fieldsFor(lab).filter(function(f){return f.req;}), n=req.filter(function(f){return filled(f,a[f.id]);}).length; return {n:n,of:req.length,done:n===req.length,any:Object.keys(a).some(function(k){return filled({type:Array.isArray(a[k])?'multi':'x'},a[k]);})}; }
+
+/* ================= render ================= */
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(function(e){ e.innerHTML=t(e.getAttribute('data-t')); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-lang')===LANG); });
+  var who=document.getElementById('who'); if(who)who.textContent=st.student?(st.student+' · '+st.group):'';
+}
+function stepsHtml(lab){
+  var plats=[]; if(st.phone)plats.push(st.phone); if(st.pc&&st.pc!=='none')plats.push(st.pc);
+  var h='', any=false;
+  plats.forEach(function(p){ var list=lab.steps[p]; if(!list)return; any=true;
+    h+='<div class="pl"><div class="pl-h"><span>'+PNAME[p]+'</span></div><ol>';
+    list.forEach(function(s){ if(s.cmd)h+='<li style="list-style:none;margin-left:-20px"><div class="cmd"><code>'+esc(s.cmd)+'</code><button onclick="copyCmd(this)">'+t('copy')+'</button></div></li>'; else h+='<li>'+L(s)+'</li>'; });
+    h+='</ol></div>'; });
+  if(!any)h+='<div class="note">'+tl('These settings are on your phone only.','Bu sozlamalar faqat telefonda.')+'</div>';
+  if(lab.id==='scan'&&st.phone==='iphone'&&(!st.pc||st.pc==='none'))h+='<div class="note">👥 '+tl('You have an iPhone and no computer: do this lab together with a classmate and write down the numbers you see on their screen.','Sizda iPhone bor, kompyuter yoʻq: bu labni kursdosh bilan birga bajaring va uning ekranida koʻrgan sonlarni yozing.')+'</div>';
+  return h;
+}
+function fieldHtml(lab,f){
+  var a=A(lab.id), v=a[f.id], id='f-'+lab.id+'-'+f.id, h='<div class="fld">';
+  h+='<label class="l" for="'+id+'">'+L(f.label)+(f.req?'':' <span style="color:var(--text-faint);font-weight:600">('+tl('optional','ixtiyoriy')+')</span>')+'</label>';
+  if(f.hint)h+='<span class="h">'+L(f.hint)+'</span>';
+  var da=' data-lab="'+lab.id+'" data-f="'+f.id+'"';
+  if(f.type==='num')h+='<input id="'+id+'" type="number" inputmode="numeric" step="1"'+(f.id==='dbm'?' min="-100" max="0"':' min="0" max="999"')+da+' value="'+(isNum(v)?esc(v):'')+'">';
+  else if(f.type==='text')h+='<input id="'+id+'" type="text" maxlength="120"'+da+' value="'+esc(v||'')+'">';
+  else if(f.type==='sel'){ h+='<select id="'+id+'"'+da+'><option value="">'+t('pick')+'</option>'; f.opts.forEach(function(o){ h+='<option value="'+o.v+'"'+(v===o.v?' selected':'')+'>'+esc(L(o.l))+'</option>'; }); h+='</select>'; }
+  else if(f.type==='yn'){ h+='<div class="chips">'; YN.forEach(function(o){ h+='<label class="'+(v===o.v?'on':'')+'"><input type="radio" name="'+id+'" value="'+o.v+'"'+(v===o.v?' checked':'')+da+'>'+L(o.l)+'</label>'; }); h+='</div>'; }
+  else if(f.type==='multi'){ var arr=v||[]; h+='<div class="chips">'; f.opts.forEach(function(o){ var on=arr.indexOf(o.v)>=0; h+='<label class="'+(on?'on':'')+'"><input type="checkbox" value="'+o.v+'"'+(on?' checked':'')+da+' data-multi="1">'+L(o.l)+'</label>'; }); h+='</div>'; }
+  return h+'</div>';
+}
+function fbHtml(lab){ var a=A(lab.id), items=[]; try{ items=lab.fb(a)||[]; }catch(e){ items=[]; } return items.map(function(x){ return '<div class="'+x[0]+'">'+x[1]+'</div>'; }).join(''); }
+function labHtml(lab,i){
+  var s=labStatus(lab), stc=s.done?'done':(s.any?'part':''), stt=s.done?'✓ '+t('done'):(s.any?t('part')+' · '+s.n+'/'+s.of:t('todo'));
+  var h='<div class="lab'+(st.open===lab.id?' open':'')+'" id="lab-'+lab.id+'">';
+  h+='<div class="lab-h" onclick="toggleLab(\''+lab.id+'\')"><span class="lab-n">'+String(i+1).padStart(2,'0')+'</span><span class="lab-ic">'+lab.ic+'</span><div><div class="lab-t">'+L(lab.title)+'</div><div class="lab-g">'+L(lab.goal)+'</div></div><span class="lab-st '+stc+'" id="st-'+lab.id+'">'+stt+'</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>';
+  h+='<div class="lab-b"><div class="why">'+L(lab.why)+'</div><div class="cols"><div><div class="sec-t">'+t('steps')+'</div><div class="steps">'+stepsHtml(lab)+'</div></div><div><div class="sec-t">'+t('answers')+'</div>';
+  fieldsFor(lab).forEach(function(f){ h+=fieldHtml(lab,f); });
+  if(lab.fixes){ var a=A(lab.id); h+='<div class="fld fixbox"><label class="l">🛠 '+t('fix')+'</label><div class="chips">'; lab.fixes.forEach(function(x){ var on=!!a[x.id]; h+='<label class="'+(on?'on':'')+'"><input type="checkbox" data-lab="'+lab.id+'" data-f="'+x.id+'" data-fix="1"'+(on?' checked':'')+'>'+L(x.l)+'</label>'; }); h+='</div></div>'; }
+  h+='<div class="fb" id="fb-'+lab.id+'">'+fbHtml(lab)+'</div>';
+  if(i<LABS.length-1)h+='<div style="margin-top:14px;text-align:right"><button class="btn btn-g btn-s" onclick="nextLab(\''+lab.id+'\')">'+tl('Next lab','Keyingi lab')+' →</button></div>';
+  else h+='<div style="margin-top:14px;text-align:right"><button class="btn btn-p btn-s" onclick="goResult()">'+t('to-result')+' →</button></div>';
+  h+='</div></div></div>';
+  return h;
+}
+function renderLabs(){ document.getElementById('labs').innerHTML=LABS.map(labHtml).join(''); renderProgress(); renderResult(); }
+function renderProgress(){
+  var d=LABS.filter(function(l){return labStatus(l).done;}).length;
+  document.getElementById('prog-t').textContent=d+' / '+LABS.length+' '+tl('labs','lab');
+  document.getElementById('prog-i').style.width=Math.round(100*d/LABS.length)+'%';
+  document.getElementById('prog-dots').innerHTML=LABS.map(function(l,i){ return '<a class="'+(labStatus(l).done?'done':'')+'" onclick="openLab(\''+l.id+'\')" title="'+esc(L(l.title))+'">'+(i+1)+'</a>'; }).join('');
+}
+function refreshLab(id){
+  var lab=LABS.filter(function(l){return l.id===id;})[0]; if(!lab)return;
+  var fb=document.getElementById('fb-'+id); if(fb)fb.innerHTML=fbHtml(lab);
+  var s=labStatus(lab), el=document.getElementById('st-'+id);
+  if(el){ el.className='lab-st '+(s.done?'done':(s.any?'part':'')); el.textContent=s.done?'✓ '+t('done'):(s.any?t('part')+' · '+s.n+'/'+s.of:t('todo')); }
+  renderProgress(); renderResult();
+}
+
+/* ================= scoring ================= */
+/* Device posture (shown to the student, NOT the grade) */
+var POSTURE=[
+ {lab:'conn',ok:function(a){return ['wpa2','wpa23','wpa3','ent'].indexOf(a.sec)>=0||a.where==='cell';},l:S('Your Wi-Fi uses modern encryption','Wi-Fi ingiz zamonaviy shifrlashda')},
+ {lab:'mac',ok:function(a){return a.rand==='on'||a.rand==='rot'||!!a.fx_rand;},l:S('Random / private MAC is on','Tasodifiy / shaxsiy MAC yoqiq')},
+ {lab:'saved',ok:function(a){return isNum(a.nopen)&&(+a.nopen===0||(isNum(a.ndel)&&+a.ndel>=+a.nopen));},l:S('No open networks left in the saved list','Saqlanganlar roʻyxatida ochiq tarmoq qolmagan')},
+ {lab:'bt',ok:function(a){return a.name==='no'||!!a.fx_name;},l:S('Device name does not reveal your name','Qurilma nomi ismingizni oshkor qilmaydi')},
+ {lab:'bt',ok:function(a){return ['off','cont','all10'].indexOf(a.share)>=0||!!a.fx_share;},l:S('Strangers cannot send you files','Begonalar sizga fayl yubora olmaydi')},
+ {lab:'perm',ok:function(a){return isNum(a.loc)&&+a.loc<=2;},l:S('Few apps track location all the time','Joylashuvni doim kuzatuvchi ilovalar kam')},
+ {lab:'dev',ok:function(a){return a.lock==='pin6'||a.lock==='pass'||!!a.fx_lock;},l:S('Strong screen lock (6+ digit PIN or password)','Kuchli ekran qulfi (6+ xonali PIN yoki parol)')},
+ {lab:'dev',ok:function(a){return a.auto==='30'||a.auto==='60'||!!a.fx_auto;},l:S('Auto-lock in 1 minute or less','Avtomatik qulf 1 daqiqa yoki kamroq')},
+ {lab:'dev',ok:function(a){return (a.patch==='m1'||a.patch==='m3')&&(a.pend!=='yes'||!!a.fx_upd);},l:S('Security updates are recent','Xavfsizlik yangilanishlari yangi')},
+ {lab:'dev',ok:function(a){return a.find==='yes'||!!a.fx_find;},l:S('Find My Device is on','“Qurilmani topish” yoqiq')},
+ {lab:'acc',ok:function(a){return a.tfa==='yes'||!!a.fx_2fa;},l:S('Two-step verification on the main account','Asosiy hisobda ikki bosqichli tekshiruv')},
+ {lab:'acc',ok:function(a){return a.auth==='yes';},l:S('An authenticator app or security key is used','Autentifikator ilova yoki xavfsizlik kaliti ishlatiladi')}
+];
+function compute(){
+  var done=0,reqN=0,reqF=0,fixes=[],pos=[];
+  LABS.forEach(function(lab){ var s=labStatus(lab); if(s.done)done++; reqN+=s.of; reqF+=s.n; var a=A(lab.id); (lab.fixes||[]).forEach(function(x){ if(a[x.id])fixes.push(L(x.l)); });
+    if(lab.id==='saved'&&isNum(a.ndel)&&+a.ndel>0)fixes.push(tl('Deleted ','Oʻchirildi: ')+a.ndel+tl(' saved network(s)',' ta saqlangan tarmoq'));
+    if(lab.id==='bt'&&isNum(a.unpair)&&+a.unpair>0)fixes.push(tl('Removed ','Olib tashlandi: ')+a.unpair+tl(' paired device(s)',' ta Bluetooth qurilma'));
+    if(lab.id==='perm'&&isNum(a.rev)&&+a.rev>0)fixes.push(tl('Revoked ','Olib qoʻyildi: ')+a.rev+tl(' app permission(s)',' ta ilova ruxsati')); });
+  POSTURE.forEach(function(p){ var a=A(p.lab), s=labStatus(LABS.filter(function(l){return l.id===p.lab;})[0]); pos.push({ok:s.done&&p.ok(a),known:s.done,l:L(p.l)}); });
+  var posOk=pos.filter(function(p){return p.ok;}).length;
+  var comp=Math.round(100*reqF/reqN);
+  /* Grade (out of 100): completeness 80 + up to 20 for protection items (4 pts each, max 5):
+     an item counts if the student fixed it today OR it was already secure — an old phone is not punished */
+  var prot=Math.min(5,fixes.length+posOk);
+  var score=Math.round(80*reqF/reqN)+prot*4;
+  return {done:done,comp:comp,prot:prot,fixes:fixes,pos:pos,posOk:posOk,posPct:Math.round(100*posOk/pos.length),score:score};
+}
+
+function renderResult(){
+  var r=compute(), host=document.getElementById('result'); if(!host)return;
+  var h='<div class="kicker">'+tl('Your report','Hisobotingiz')+'</div><h2 style="font-size:26px">'+esc(st.student||'—')+' <span style="color:var(--text-faint);font-size:16px;font-weight:700">'+esc(st.group||'')+'</span></h2>';
+  h+='<div class="print-only" style="margin-top:6px;font-size:13px">'+esc(L(STR['top-t']))+' · '+tl('Teacher: ','Oʻqituvchi: ')+'Sabrina Bazarbaevna · '+new Date().toLocaleString()+' · '+esc((PNAME[st.phone]||'')+(st.pc&&st.pc!=='none'?' + '+PNAME[st.pc]:''))+'</div>';
+  h+='<div class="res-grid"><div class="tile"><div class="k">'+tl('Lab grade','Lab bahosi')+'</div><div class="v">'+r.score+' / 100</div><div class="s">'+tl('completeness ','toʻliqlik ')+r.comp+'% → '+Math.round(r.comp*0.8)+' · '+tl('protection ','himoya ')+r.prot+'/5 → '+(r.prot*4)+'</div></div>';
+  h+='<div class="tile"><div class="k">'+tl('Labs completed','Bajarilgan lablar')+'</div><div class="v">'+r.done+' / '+LABS.length+'</div><div class="s">'+(r.done===LABS.length?tl('all done','hammasi bajarildi'):tl('finish the rest to raise the grade','bahoni oshirish uchun qolganini bajaring'))+'</div></div>';
+  h+='<div class="tile"><div class="k">'+tl('Device security','Qurilma xavfsizligi')+'</div><div class="v">'+r.posOk+' / '+r.pos.length+'</div><div class="s">'+tl('does not affect the grade','bahoga taʼsir qilmaydi')+'</div></div></div>';
+  h+='<div class="cols"><div><div class="sec-t">'+tl('Security checklist','Xavfsizlik roʻyxati')+'</div>';
+  r.pos.forEach(function(p){ h+='<div class="rec"><span class="d '+(p.ok?'ok':(p.known?'bad':'warn'))+'"></span><span>'+esc(p.l)+(p.known?'':' <span style="color:var(--text-faint)">— '+tl('lab not finished','lab tugallanmagan')+'</span>')+'</span></div>'; });
+  h+='</div><div><div class="sec-t">'+tl('What you fixed today','Bugun nimani tuzatdingiz')+'</div>';
+  if(!r.fixes.length)h+='<div class="rec"><span class="d warn"></span><span>'+tl('Nothing yet. Every lab has a “What I fixed” box — fix at least one thing.','Hozircha hech narsa. Har bir labda “Hozir nimani tuzatdim” bloki bor — kamida bitta narsani tuzating.')+'</span></div>';
+  r.fixes.forEach(function(f){ h+='<div class="rec"><span class="d ok"></span><span>'+esc(f)+'</span></div>'; });
+  h+='</div></div>';
+  var can=r.done===LABS.length;
+  h+='<div class="res-act"><button class="btn btn-p" id="send-btn" onclick="sendResult()"'+(can?'':' disabled')+'>'+(st.submitted?tl('Send again (update)','Qayta yuborish (yangilash)'):tl('Send to the teacher','Oʻqituvchiga yuborish'))+'</button><button class="btn btn-g" onclick="window.print()">'+tl('Save as PDF / print','PDF qilib saqlash / chop etish')+'</button><span class="msg" id="send-msg">'+(can?(st.submitted?'<span class="ok">✓ '+tl('Sent ','Yuborildi ')+esc(st.submitted)+'</span>':''):tl('Finish all 8 labs to send.','Yuborish uchun 8 ta labni ham bajaring.'))+'</span></div>';
+  host.innerHTML=h;
+}
+
+/* ================= events ================= */
+document.addEventListener('input',onField); document.addEventListener('change',onField);
+function onField(e){
+  var el=e.target; if(!el||!el.getAttribute)return; var lab=el.getAttribute('data-lab'), f=el.getAttribute('data-f'); if(!lab||!f)return;
+  var a=A(lab);
+  if(el.getAttribute('data-multi')){ var arr=(a[f]||[]).slice(), i=arr.indexOf(el.value); if(el.checked&&i<0)arr.push(el.value); if(!el.checked&&i>=0)arr.splice(i,1); a[f]=arr; el.parentNode.classList.toggle('on',el.checked); }
+  else if(el.getAttribute('data-fix')){ a[f]=el.checked; el.parentNode.classList.toggle('on',el.checked); }
+  else if(el.type==='radio'){ if(e.type!=='change')return; a[f]=el.value; el.closest('.chips').querySelectorAll('label').forEach(function(lb){ lb.classList.toggle('on',lb.contains(el)); }); }
+  else if(el.type==='number'){ var v=el.value; a[f]=v===''?'':String(Math.round(+v)); }
+  else a[f]=el.value;
+  save(); refreshLab(lab);
+}
+window.toggleLab=function(id){ st.open=(st.open===id)?'':id; save(); document.querySelectorAll('.lab').forEach(function(x){ x.classList.toggle('open',x.id==='lab-'+st.open); }); if(st.open)scrollTo2('lab-'+id); };
+window.openLab=function(id){ st.open=id; save(); document.querySelectorAll('.lab').forEach(function(x){ x.classList.toggle('open',x.id==='lab-'+id); }); scrollTo2('lab-'+id); };
+window.nextLab=function(id){ for(var i=0;i<LABS.length;i++){ if(LABS[i].id===id&&LABS[i+1]){ openLab(LABS[i+1].id); return; } } };
+window.goResult=function(){ scrollTo2('result'); };
+function scrollTo2(id){ var e=document.getElementById(id); if(e&&e.scrollIntoView)setTimeout(function(){ e.scrollIntoView({behavior:'smooth',block:'start'}); },30); }
+window.copyCmd=function(btn){ var txt=btn.parentNode.querySelector('code').textContent; function ok(){ btn.textContent=t('copied'); setTimeout(function(){btn.textContent=t('copy');},1200); }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){}); else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');ok();}catch(e){} document.body.removeChild(ta); } };
+window.setLang=function(l){ LANG=l; try{localStorage.setItem(STORE+'-lang',l);}catch(e){} applyStatic(); buildGate(true); if(st.student){ renderLabs(); renderBrief(); } };
+window.setTheme=function(th){ document.documentElement.setAttribute('data-theme',th); try{localStorage.setItem(STORE+'-theme',th);}catch(e){} document.querySelectorAll('[data-theme-btn]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-theme-btn')===th); }); };
+
+/* ================= gate ================= */
+var gPhone='', gPc='';
+function chipRow(host,list,cur,fn){ host.innerHTML=list.map(function(o){ return '<label class="'+(cur===o.id?'on':'')+'"><input type="radio" name="'+host.id+'" value="'+o.id+'"'+(cur===o.id?' checked':'')+' onchange="'+fn+'(\''+o.id+'\')">'+esc(L(o.l))+'</label>'; }).join(''); }
+function buildGate(keep){
+  var gs=document.getElementById('g-group'), cur=keep?gs.value:'';
+  gs.innerHTML='<option value="">'+t('pick')+'</option>'+Object.keys(ROSTER).map(function(g){ return '<option'+(g===cur?' selected':'')+'>'+esc(g)+'</option>'; }).join('');
+  var ss=document.getElementById('g-student'), cs=keep?ss.value:''; fillStudents(cs);
+  chipRow(document.getElementById('g-phone'),PHONES,gPhone,'pickPhone'); chipRow(document.getElementById('g-pc'),PCS,gPc,'pickPc'); gateCheck();
+}
+function fillStudents(cur){ var g=document.getElementById('g-group').value, ss=document.getElementById('g-student'); ss.innerHTML='<option value="">'+t('pick')+'</option>'+(ROSTER[g]||[]).map(function(s){ return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>'; }).join(''); }
+window.onGroup=function(){ fillStudents(''); gateCheck(); };
+window.pickPhone=function(v){ gPhone=v; chipRow(document.getElementById('g-phone'),PHONES,gPhone,'pickPhone'); gateCheck(); };
+window.pickPc=function(v){ gPc=v; chipRow(document.getElementById('g-pc'),PCS,gPc,'pickPc'); gateCheck(); };
+window.gateCheck=function(){ document.getElementById('g-btn').disabled=!(document.getElementById('g-group').value&&document.getElementById('g-student').value&&gPhone); };
+window.enter=function(){
+  var g=document.getElementById('g-group').value, s=document.getElementById('g-student').value; if(!g||!s||!gPhone)return;
+  if(st.student&&(st.student!==s||st.group!==g))st={group:'',student:'',phone:'',pc:'',ans:{},submitted:null,open:'scan',briefDone:false};  // another student on this device
+  st.group=g; st.student=s; st.phone=gPhone; st.pc=gPc||'none'; save(); startApp();
+};
+function startApp(){ document.getElementById('gate').classList.add('hidden'); applyStatic(); renderLabs(); renderBrief(); if(!st.briefDone)window.scrollTo(0,0); }
+window.switchStudent=function(){ document.getElementById('gate').classList.remove('hidden'); };
+
+/* ================= submit ================= */
+function jsonp(url,params){ return new Promise(function(res,rej){ var cb='__rl'+Math.random().toString(36).slice(2), s=document.createElement('script'), done=false;
+  window[cb]=function(d){ done=true; try{delete window[cb];}catch(e){window[cb]=undefined;} if(s.parentNode)s.parentNode.removeChild(s); res(d); };
+  s.onerror=function(){ if(!done){ if(s.parentNode)s.parentNode.removeChild(s); rej(new Error('net')); } };
+  s.src=url+(url.indexOf('?')<0?'?':'&')+Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&')+'&callback='+cb; document.head.appendChild(s);
+  setTimeout(function(){ if(!done)rej(new Error('timeout')); },20000); }); }
+window.sendResult=function(){
+  var m=document.getElementById('send-msg'), b=document.getElementById('send-btn'), r=compute();
+  if(!REAL_ENDPOINT){ m.className='msg err'; m.textContent=tl('The teacher has not connected the server — save the report as PDF and send it.','Oʻqituvchi serverni ulamagan — hisobotni PDF qilib saqlang va yuboring.'); return; }
+  b.disabled=true; m.className='msg'; m.textContent=tl('Sending…','Yuborilmoqda…');
+  var payload={phone:st.phone,pc:st.pc,ans:st.ans};
+  jsonp(REAL_ENDPOINT,{action:'submit',group:st.group,student:st.student,score:r.score,comp:r.comp,done:r.done,fixes:r.fixes.length,pos:r.posOk+'/'+r.pos.length,lang:LANG,data:JSON.stringify(payload)}).then(function(d){
+    if(!d||d.error){ b.disabled=false; m.className='msg err'; m.textContent=(d&&d.error==='not_in_roster')?tl('Your name is not in the list.','Ismingiz roʻyxatda yoʻq.'):tl('Could not send. Try again.','Yuborib boʻlmadi. Qayta urinib koʻring.'); return; }
+    st.submitted=new Date().toLocaleString(); save(); renderResult();
+  }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent=tl('No connection. Check the internet and try again.','Aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.'); });
+};
+
+/* ================= init ================= */
+try{ var sl=localStorage.getItem(STORE+'-lang'); if(sl)LANG=sl; }catch(e){}
+try{ var th=localStorage.getItem(STORE+'-theme'); if(th)setTheme(th); }catch(e){}
+load(); applyStatic(); gPhone=st.phone||''; gPc=st.pc||''; buildGate(false);
+if(st.student){ document.getElementById('g-group').value=st.group; fillStudents(st.student); gateCheck(); startApp(); }
+document.getElementById('who').onclick=function(){ switchStudent(); }; document.getElementById('who').style.cursor='pointer'; document.getElementById('who').title=tl('Change student','Talabani almashtirish');
+})();
+</script>
+</body>
+</html>
